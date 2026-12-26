@@ -1,0 +1,1201 @@
+#usda 1.0
+(
+    defaultPrim = "H5"
+    doc = "H5, 2046. The parts are procedurals of plugin/h5.so; the numbers here are all there is."
+    metersPerUnit = 0.01
+    upAxis = "Y"
+)
+
+def Xform "H5" (
+    variants = {
+        string colour = "oat"
+    }
+    prepend variantSets = "colour"
+)
+{
+    def Scope "looks"
+    {
+        def Material "porcelain"
+        {
+            token outputs:arnold:surface.connect = </H5/looks/porcelain/surface.outputs:out>
+
+            def Shader "face"
+            {
+                uniform token info:id = "arnold:osl"
+                string inputs:code = """// The smile and the blush: light under the glaze, in the head's own centimetres. A soft line, not dots: ten years of better lamps.
+shader h5_face(float smile = 1 [[ string help = \"-1 sad to 1 glad\" ]], float blush = 0.5, float width = 0.17, color warm = color(1, 0.50, 0.14), color rose = color(1, 0.20, 0.12), float level = 1, output color out = 0)
+{
+    point p = transform(\"object\", P); out = 0;
+    if (p[2] > 0) {
+        float half_w = 2.35, u = p[0] / half_w, s = 1.28 * smile, y = p[1] + 6.95 - s * (u * u - 0.5), k = 2 * s * u / half_w;
+        float d = abs(y) / sqrt(1 + k * k), over = max(abs(p[0]) - half_w, 0); d = sqrt(d * d + over * over) / width;
+        float line = 1 - smoothstep(0.72, 1.25, d), halo = 0.11 * exp(-0.55 * d) + 0.020 * exp(-0.13 * d);
+        float cx = (abs(p[0]) - 11.55) / 1.95, cy = (p[1] + 5.35) / 1.25;
+        out = level * (warm * (line + halo) + rose * blush * 0.40 * exp(-(cx * cx + cy * cy)));
+    }
+}"""
+                float inputs:param_blush = 0.5
+                float inputs:param_level = 1
+                float inputs:param_smile = 1
+                token outputs:out
+            }
+
+            def Shader "surface"
+            {
+                uniform token info:id = "arnold:openpbr_surface"
+                float inputs:base_diffuse_roughness = 0
+                float inputs:coat_darkening = 0.35
+                float inputs:coat_ior = 1.5
+                float inputs:coat_roughness = 0.035
+                float inputs:coat_weight = 1
+                color3f inputs:emission_color.connect = </H5/looks/porcelain/face.outputs:out>
+                float inputs:emission_luminance = 6200
+                float inputs:specular_ior = 1.5
+                float inputs:specular_roughness = 0.3
+                float inputs:subsurface_radius = 0.6
+                color3f inputs:subsurface_radius_scale = (1, 0.8, 0.6)
+                float inputs:subsurface_weight = 0.9
+                float inputs:thin_film_ior = 1.33
+                float inputs:thin_film_thickness = 0.42
+                float inputs:thin_film_weight = 0.22
+                token outputs:out
+            }
+        }
+
+        def Material "lid"
+        {
+            token outputs:arnold:surface.connect = </H5/looks/lid/surface.outputs:out>
+
+            def Shader "surface"
+            {
+                uniform token info:id = "arnold:openpbr_surface"
+                float inputs:base_diffuse_roughness = 0
+                float inputs:coat_darkening = 0.35
+                float inputs:coat_ior = 1.5
+                float inputs:coat_roughness = 0.1
+                float inputs:coat_weight = 0.6
+                float inputs:specular_ior = 1.5
+                float inputs:specular_roughness = 0.34
+                float inputs:subsurface_radius = 0.28
+                color3f inputs:subsurface_radius_scale = (1, 0.8, 0.6)
+                float inputs:subsurface_weight = 0.9
+                token outputs:out
+            }
+        }
+
+        def Material "eyewhite"
+        {
+            token outputs:arnold:surface.connect = </H5/looks/eyewhite/surface.outputs:out>
+
+            def Shader "surface"
+            {
+                uniform token info:id = "arnold:openpbr_surface"
+                color3f inputs:base_color = (0.7, 0.705, 0.72)
+                float inputs:base_diffuse_roughness = 0
+                float inputs:coat_darkening = 0.35
+                float inputs:coat_ior = 1.5
+                float inputs:coat_roughness = 0.035
+                float inputs:coat_weight = 1
+                float inputs:specular_ior = 1.5
+                float inputs:specular_roughness = 0.3
+                color3f inputs:subsurface_color = (0.72, 0.725, 0.74)
+                float inputs:subsurface_radius = 0.35
+                color3f inputs:subsurface_radius_scale = (1, 0.8, 0.6)
+                float inputs:subsurface_weight = 0.9
+                token outputs:out
+            }
+        }
+
+        def Material "gasket"
+        {
+            token outputs:arnold:surface.connect = </H5/looks/gasket/surface.outputs:out>
+
+            def Shader "surface"
+            {
+                uniform token info:id = "arnold:openpbr_surface"
+                color3f inputs:base_color = (0.36, 0.345, 0.33)
+                float inputs:base_diffuse_roughness = 0.3
+                float inputs:specular_roughness = 0.48
+                token outputs:out
+            }
+        }
+
+        def Material "orange"
+        {
+            token outputs:arnold:surface.connect = </H5/looks/orange/surface.outputs:out>
+
+            def Shader "surface"
+            {
+                uniform token info:id = "arnold:openpbr_surface"
+                color3f inputs:base_color = (0.86, 0.235, 0.022)
+                color3f inputs:fuzz_color = (1, 0.62, 0.35)
+                float inputs:fuzz_weight = 0.25
+                float inputs:specular_roughness = 0.55
+                float inputs:specular_weight = 0.6
+                token outputs:out
+            }
+        }
+
+        def Material "earcloth"
+        {
+            token outputs:arnold:surface.connect = </H5/looks/earcloth/surface.outputs:out>
+
+            def Shader "surface"
+            {
+                uniform token info:id = "arnold:openpbr_surface"
+                color3f inputs:fuzz_color = (0.95, 0.92, 0.88)
+                float inputs:fuzz_weight = 0.35
+                float inputs:specular_roughness = 0.6
+                float inputs:specular_weight = 0.5
+                token outputs:out
+            }
+        }
+
+        def Material "crystal"
+        {
+            token outputs:arnold:surface.connect = </H5/looks/crystal/surface.outputs:out>
+
+            def Shader "surface"
+            {
+                uniform token info:id = "arnold:openpbr_surface"
+                float inputs:base_weight = 0
+                float inputs:specular_ior = 1.53
+                float inputs:specular_roughness = 0
+                float inputs:thin_film_ior = 1.38
+                float inputs:thin_film_thickness = 0.115
+                float inputs:thin_film_weight = 1
+                float inputs:transmission_dispersion_abbe_number = 38
+                float inputs:transmission_dispersion_scale = 1
+                float inputs:transmission_shadow_density = 0
+                float inputs:transmission_weight = 1
+                token outputs:out
+            }
+        }
+
+        def Material "iris"
+        {
+            token outputs:arnold:surface.connect = </H5/looks/iris/surface.outputs:out>
+
+            def Shader "along"
+            {
+                uniform token info:id = "arnold:user_data_float"
+                string inputs:attribute = "along"
+                float inputs:default = 0.5
+                token outputs:out
+            }
+
+            def Shader "tint"
+            {
+                uniform token info:id = "arnold:user_data_float"
+                string inputs:attribute = "tint"
+                float inputs:default = 0.5
+                token outputs:out
+            }
+
+            def Shader "colour"
+            {
+                uniform token info:id = "arnold:osl"
+                string inputs:code = '''// The iris: copper at the pupil, amber in the bundles, dark violet at the rim; every strand a little its own colour.
+shader h5_iris(float along = 0.5, float tint = 0.5, color inner = color(0.42, 0.120, 0.040), color middle = color(0.96, 0.47, 0.135), color outer = color(0.16, 0.050, 0.075), output color out = 0)
+{
+    float t = clamp(along, 0, 1); color c = mix(inner, middle, smoothstep(0.02, 0.38, t)); c = mix(c, outer, smoothstep(0.52, 0.98, t));
+    out = c * (0.62 + 0.76 * tint) * mix(color(1), color(1.12, 0.94, 0.80), noise("cell", tint * 91));
+}'''
+                float inputs:param_along.connect = </H5/looks/iris/along.outputs:out>
+                float inputs:param_tint.connect = </H5/looks/iris/tint.outputs:out>
+                token outputs:out
+            }
+
+            def Shader "surface"
+            {
+                uniform token info:id = "arnold:openpbr_surface"
+                color3f inputs:base_color.connect = </H5/looks/iris/colour.outputs:out>
+                float inputs:base_metalness = 0.3
+                color3f inputs:emission_color.connect = </H5/looks/iris/colour.outputs:out>
+                float inputs:emission_luminance = 300
+                float inputs:specular_roughness = 0.3
+                float inputs:specular_weight = 1
+                token outputs:out
+            }
+        }
+
+        def Material "well"
+        {
+            token outputs:arnold:surface.connect = </H5/looks/well/surface.outputs:out>
+
+            def Shader "surface"
+            {
+                uniform token info:id = "arnold:openpbr_surface"
+                color3f inputs:base_color = (0.01, 0.01, 0.012)
+                float inputs:specular_roughness = 0.6
+                float inputs:specular_weight = 0.3
+                token outputs:out
+            }
+        }
+
+        def Material "lens"
+        {
+            token outputs:arnold:surface.connect = </H5/looks/lens/surface.outputs:out>
+
+            def Shader "surface"
+            {
+                uniform token info:id = "arnold:openpbr_surface"
+                color3f inputs:base_color = (0.003, 0.003, 0.004)
+                float inputs:specular_ior = 1.8
+                float inputs:specular_roughness = 0
+                float inputs:thin_film_ior = 1.38
+                float inputs:thin_film_thickness = 0.36
+                float inputs:thin_film_weight = 1
+                token outputs:out
+            }
+        }
+
+        def Material "halo"
+        {
+            token outputs:arnold:surface.connect = </H5/looks/halo/surface.outputs:out>
+
+            def Shader "surface"
+            {
+                uniform token info:id = "arnold:openpbr_surface"
+                color3f inputs:base_color = (0.7, 0.68, 0.64)
+                color3f inputs:emission_color = (1, 0.86, 0.68)
+                float inputs:emission_luminance = 5200
+                token outputs:out
+            }
+        }
+
+        def Material "earglow"
+        {
+            token outputs:arnold:surface.connect = </H5/looks/earglow/surface.outputs:out>
+
+            def Shader "surface"
+            {
+                uniform token info:id = "arnold:openpbr_surface"
+                color3f inputs:base_color = (0.7, 0.7, 0.7)
+                color3f inputs:emission_color = (0.8, 0.92, 1)
+                float inputs:emission_luminance = 5600
+                token outputs:out
+            }
+        }
+
+        def Material "wool"
+        {
+            token outputs:arnold:surface.connect = </H5/looks/wool/surface.outputs:out>
+
+            def Shader "tint"
+            {
+                uniform token info:id = "arnold:user_data_float"
+                string inputs:attribute = "tint"
+                float inputs:default = 0.5
+                token outputs:out
+            }
+
+            def Shader "shade"
+            {
+                uniform token info:id = "arnold:osl"
+                string inputs:code = """// Wool: no two fibres quite the same shade
+shader h5_wool(float tint = 0.5, color shade = color(0.6), float vary = 0.22, output color out = 0) { out = shade * (1 + vary * (2 * tint - 1)); }"""
+                float inputs:param_tint.connect = </H5/looks/wool/tint.outputs:out>
+                token outputs:out
+            }
+
+            def Shader "surface"
+            {
+                uniform token info:id = "arnold:openpbr_surface"
+                color3f inputs:base_color.connect = </H5/looks/wool/shade.outputs:out>
+                float inputs:base_diffuse_roughness = 0.7
+                float inputs:fuzz_roughness = 0.6
+                float inputs:fuzz_weight = 0.35
+                float inputs:specular_roughness = 0.55
+                float inputs:specular_weight = 0.35
+                token outputs:out
+            }
+        }
+
+        def Material "light"
+        {
+            token outputs:arnold:surface.connect = </H5/looks/light/surface.outputs:out>
+
+            def Shader "cord"
+            {
+                uniform token info:id = "arnold:osl"
+                string inputs:code = """// Yarn that carries light: a clear sheath round a bright core, so it is brightest down the middle and deeper in colour at its edges
+shader h5_cord(color light = color(1, 0.52, 0.17), float level = 1, output color out = 0)
+{
+    float f = clamp(abs(dot(normalize(N), normalize(I))), 0, 1); color core = mix(light, color(1, 0.93, 0.82), 0.40); out = level * mix(light * light * 0.22, core, pow(f, 2.6));
+}"""
+                float inputs:param_level = 1
+                token outputs:out
+            }
+
+            def Shader "surface"
+            {
+                uniform token info:id = "arnold:openpbr_surface"
+                color3f inputs:base_color = (0.55, 0.5, 0.44)
+                float inputs:coat_roughness = 0.05
+                float inputs:coat_weight = 1
+                color3f inputs:emission_color.connect = </H5/looks/light/cord.outputs:out>
+                float inputs:emission_luminance = 7800
+                float inputs:specular_roughness = 0.12
+                token outputs:out
+            }
+        }
+
+        def Material "silicone"
+        {
+            token outputs:arnold:surface.connect = </H5/looks/silicone/surface.outputs:out>
+
+            def Shader "surface"
+            {
+                uniform token info:id = "arnold:openpbr_surface"
+                float inputs:base_weight = 0
+                float inputs:specular_ior = 1.41
+                float inputs:specular_roughness = 0.3
+                color3f inputs:transmission_color = (0.985, 0.945, 0.9)
+                float inputs:transmission_depth = 0.7
+                color3f inputs:transmission_scatter = (0.64, 0.575, 0.505)
+                float inputs:transmission_scatter_anisotropy = 0.4
+                float inputs:transmission_shadow_density = 0.35
+                float inputs:transmission_weight = 1
+                token outputs:out
+            }
+        }
+
+        def Material "sole"
+        {
+            token outputs:arnold:surface.connect = </H5/looks/sole/surface.outputs:out>
+
+            def Shader "surface"
+            {
+                uniform token info:id = "arnold:openpbr_surface"
+                color3f inputs:base_color = (0.86, 0.8, 0.73)
+                float inputs:specular_roughness = 0.42
+                color3f inputs:subsurface_color = (0.9, 0.83, 0.75)
+                float inputs:subsurface_radius = 0.28
+                color3f inputs:subsurface_radius_scale = (1, 0.75, 0.55)
+                float inputs:subsurface_weight = 0.75
+                token outputs:out
+            }
+        }
+
+        def Material "nail"
+        {
+            token outputs:arnold:surface.connect = </H5/looks/nail/surface.outputs:out>
+
+            def Shader "surface"
+            {
+                uniform token info:id = "arnold:openpbr_surface"
+                color3f inputs:base_color = (0.9, 0.86, 0.82)
+                float inputs:coat_roughness = 0.05
+                float inputs:coat_weight = 0.5
+                float inputs:specular_roughness = 0.22
+                color3f inputs:subsurface_color = (0.93, 0.87, 0.82)
+                float inputs:subsurface_radius = 0.1
+                float inputs:subsurface_weight = 0.6
+                token outputs:out
+            }
+        }
+
+        def Material "clear"
+        {
+            token outputs:arnold:surface.connect = </H5/looks/clear/surface.outputs:out>
+
+            def Shader "surface"
+            {
+                uniform token info:id = "arnold:openpbr_surface"
+                float inputs:base_weight = 0
+                float inputs:specular_ior = 1.41
+                float inputs:specular_roughness = 0.05
+                color3f inputs:transmission_color = (0.985, 0.965, 0.945)
+                float inputs:transmission_depth = 2
+                float inputs:transmission_shadow_density = 0.15
+                float inputs:transmission_weight = 1
+                token outputs:out
+            }
+        }
+
+        def Material "ceramic"
+        {
+            token outputs:arnold:surface.connect = </H5/looks/ceramic/surface.outputs:out>
+
+            def Shader "surface"
+            {
+                uniform token info:id = "arnold:openpbr_surface"
+                color3f inputs:base_color = (0.84, 0.83, 0.805)
+                float inputs:coat_roughness = 0.08
+                float inputs:coat_weight = 0.6
+                float inputs:specular_roughness = 0.26
+                token outputs:out
+            }
+        }
+
+        def Material "pearl"
+        {
+            token outputs:arnold:surface.connect = </H5/looks/pearl/surface.outputs:out>
+
+            def Shader "surface"
+            {
+                uniform token info:id = "arnold:openpbr_surface"
+                color3f inputs:base_color = (0.86, 0.84, 0.81)
+                float inputs:coat_roughness = 0.06
+                float inputs:coat_weight = 1
+                float inputs:specular_roughness = 0.28
+                float inputs:thin_film_ior = 1.35
+                float inputs:thin_film_thickness = 0.46
+                float inputs:thin_film_weight = 0.7
+                token outputs:out
+            }
+        }
+
+        def Material "anodised"
+        {
+            token outputs:arnold:surface.connect = </H5/looks/anodised/surface.outputs:out>
+
+            def Shader "surface"
+            {
+                uniform token info:id = "arnold:openpbr_surface"
+                color3f inputs:base_color = (0.95, 0.3, 0.045)
+                float inputs:base_metalness = 1
+                float inputs:specular_roughness = 0.26
+                token outputs:out
+            }
+        }
+
+        def Material "muscle"
+        {
+            token outputs:arnold:surface.connect = </H5/looks/muscle/surface.outputs:out>
+
+            def Shader "tint"
+            {
+                uniform token info:id = "arnold:user_data_float"
+                string inputs:attribute = "tint"
+                float inputs:default = 0.5
+                token outputs:out
+            }
+
+            def Shader "shade"
+            {
+                uniform token info:id = "arnold:osl"
+                string inputs:code = """// Wool: no two fibres quite the same shade
+shader h5_wool(float tint = 0.5, color shade = color(0.6), float vary = 0.22, output color out = 0) { out = shade * (1 + vary * (2 * tint - 1)); }"""
+                color3f inputs:param_shade = (0.9, 0.43, 0.245)
+                float inputs:param_tint.connect = </H5/looks/muscle/tint.outputs:out>
+                float inputs:param_vary = 0.26
+                token outputs:out
+            }
+
+            def Shader "surface"
+            {
+                uniform token info:id = "arnold:openpbr_surface"
+                color3f inputs:base_color.connect = </H5/looks/muscle/shade.outputs:out>
+                float inputs:base_metalness = 0.88
+                float inputs:specular_roughness = 0.27
+                token outputs:out
+            }
+        }
+
+        def Material "tendon"
+        {
+            token outputs:arnold:surface.connect = </H5/looks/tendon/surface.outputs:out>
+
+            def Shader "surface"
+            {
+                uniform token info:id = "arnold:openpbr_surface"
+                color3f inputs:base_color = (0.86, 0.8, 0.7)
+                float inputs:coat_roughness = 0.08
+                float inputs:coat_weight = 0.4
+                float inputs:specular_roughness = 0.3
+                token outputs:out
+            }
+        }
+    }
+
+    def Xform "head"
+    {
+        matrix4d xformOp:transform = ( (1, 0, -0, 0), (-0, 1, 0, 0), (0, 0, 1, 0), (0, 103.89999999999999, 1, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+
+        def ArnoldProceduralCustom "shell" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float arnold:cell = 0.08
+            float arnold:lid_lower = 24
+            float arnold:lid_slant = 4
+            float arnold:lid_upper = 47
+            uniform string arnold:node_entry = "h5_part"
+            string arnold:part = "head.shell"
+            rel material:binding = </H5/looks/porcelain>
+        }
+
+        def ArnoldProceduralCustom "gasket" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float arnold:cell = 0.05
+            float arnold:lid_lower = 24
+            float arnold:lid_slant = 4
+            float arnold:lid_upper = 47
+            uniform string arnold:node_entry = "h5_part"
+            string arnold:part = "head.gasket"
+            rel material:binding = </H5/looks/gasket>
+        }
+
+        def ArnoldProceduralCustom "lids" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float arnold:cell = 0.05
+            float arnold:lid_lower = 24
+            float arnold:lid_slant = 4
+            float arnold:lid_upper = 47
+            uniform string arnold:node_entry = "h5_part"
+            string arnold:part = "head.lids"
+            rel material:binding = </H5/looks/lid>
+        }
+
+        def ArnoldProceduralCustom "loop" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float arnold:cell = 0.018
+            uniform string arnold:node_entry = "h5_part"
+            string arnold:part = "head.loop"
+            rel material:binding = </H5/looks/orange>
+        }
+
+        def ArnoldProceduralCustom "ear_ring" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float arnold:cell = 0.05
+            uniform string arnold:node_entry = "h5_part"
+            string arnold:part = "ear.ring"
+            rel material:binding = </H5/looks/ceramic>
+        }
+
+        def ArnoldProceduralCustom "ear_cloth" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float arnold:cell = 0.016
+            uniform string arnold:node_entry = "h5_part"
+            string arnold:part = "ear.cloth"
+            rel material:binding = </H5/looks/earcloth>
+        }
+
+        def ArnoldProceduralCustom "ear_glow" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float arnold:cell = 0.03
+            uniform string arnold:node_entry = "h5_part"
+            string arnold:part = "ear.glow"
+            rel material:binding = </H5/looks/earglow>
+        }
+
+        def Xform "eye_l"
+        {
+            matrix4d xformOp:transform = ( (1.0698042761558246, 0, 0.020464865470178187, 0), (-0.0001287167992005564, 1.0699788353665012, 0.006728692274987474, 0), (-0.020464460674498485, -0.006729923309063227, 1.0697831153937494, 0), (7.45, -1.45, 9.55, 1) )
+            uniform token[] xformOpOrder = ["xformOp:transform"]
+
+            def ArnoldProceduralCustom "white" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float arnold:cell = 0.045
+                uniform string arnold:node_entry = "h5_part"
+                string arnold:part = "eye.white"
+                rel material:binding = </H5/looks/eyewhite>
+            }
+
+            def ArnoldProceduralCustom "crystal" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float arnold:cell = 0.045
+                uniform string arnold:node_entry = "h5_part"
+                string arnold:part = "eye.crystal"
+                rel material:binding = </H5/looks/crystal>
+            }
+
+            def ArnoldProceduralCustom "limbus" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float arnold:cell = 0.02
+                uniform string arnold:node_entry = "h5_part"
+                string arnold:part = "eye.limbus"
+                rel material:binding = </H5/looks/halo>
+            }
+
+            def ArnoldProceduralCustom "well" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float arnold:cell = 0.035
+                uniform string arnold:node_entry = "h5_part"
+                string arnold:part = "eye.well"
+                rel material:binding = </H5/looks/well>
+            }
+
+            def ArnoldProceduralCustom "lens" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float arnold:cell = 0.03
+                uniform string arnold:node_entry = "h5_part"
+                string arnold:part = "eye.lens"
+                float arnold:pupil = 1.35
+                rel material:binding = </H5/looks/lens>
+            }
+
+            def ArnoldProceduralCustom "iris" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                uniform string arnold:node_entry = "h5_iris"
+                float arnold:pupil = 1.35
+                int arnold:seed = 5
+                rel material:binding = </H5/looks/iris>
+            }
+        }
+
+        def Xform "eye_r"
+        {
+            matrix4d xformOp:transform = ( (1.0698042761558246, 0, -0.020464865470178187, 0), (0.0001287167992005564, 1.0699788353665012, 0.006728692274987474, 0), (0.020464460674498485, -0.006729923309063227, 1.0697831153937494, 0), (-7.45, -1.45, 9.55, 1) )
+            uniform token[] xformOpOrder = ["xformOp:transform"]
+
+            def ArnoldProceduralCustom "white" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float arnold:cell = 0.045
+                uniform string arnold:node_entry = "h5_part"
+                string arnold:part = "eye.white"
+                rel material:binding = </H5/looks/eyewhite>
+            }
+
+            def ArnoldProceduralCustom "crystal" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float arnold:cell = 0.045
+                uniform string arnold:node_entry = "h5_part"
+                string arnold:part = "eye.crystal"
+                rel material:binding = </H5/looks/crystal>
+            }
+
+            def ArnoldProceduralCustom "limbus" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float arnold:cell = 0.02
+                uniform string arnold:node_entry = "h5_part"
+                string arnold:part = "eye.limbus"
+                rel material:binding = </H5/looks/halo>
+            }
+
+            def ArnoldProceduralCustom "well" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float arnold:cell = 0.035
+                uniform string arnold:node_entry = "h5_part"
+                string arnold:part = "eye.well"
+                rel material:binding = </H5/looks/well>
+            }
+
+            def ArnoldProceduralCustom "lens" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float arnold:cell = 0.03
+                uniform string arnold:node_entry = "h5_part"
+                string arnold:part = "eye.lens"
+                float arnold:pupil = 1.35
+                rel material:binding = </H5/looks/lens>
+            }
+
+            def ArnoldProceduralCustom "iris" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                uniform string arnold:node_entry = "h5_iris"
+                float arnold:pupil = 1.35
+                int arnold:seed = 6
+                rel material:binding = </H5/looks/iris>
+            }
+        }
+    }
+
+    def Xform "neck"
+    {
+        def ArnoldProceduralCustom "sleeve" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float arnold:cell = 0.05
+            uniform string arnold:node_entry = "h5_part"
+            string arnold:part = "neck.sleeve"
+            float[] arnold:size = [0, 9.3, 0.5, -0, 1, 0, 3.25, 0.3]
+            rel material:binding = </H5/looks/clear>
+            matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 84, 0.1, 1) )
+            uniform token[] xformOpOrder = ["xformOp:transform"]
+        }
+
+        def ArnoldProceduralCustom "spine" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float arnold:cell = 0.05
+            uniform string arnold:node_entry = "h5_part"
+            string arnold:part = "neck.spine"
+            float[] arnold:size = [0, 9.3, 0.5, -0, 1, 0, 3.25, 0.3]
+            rel material:binding = </H5/looks/ceramic>
+            matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 84, 0.1, 1) )
+            uniform token[] xformOpOrder = ["xformOp:transform"]
+        }
+
+        def ArnoldProceduralCustom "muscles" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float arnold:angle = 30
+            int arnold:carriers = 9
+            int[] arnold:counts = [4, 4, 4, 4, 4, 4, 4, 4]
+            int arnold:fibres = 5
+            string arnold:kind = "braid"
+            float arnold:neck = 0.45
+            uniform string arnold:node_entry = "h5_muscle"
+            vector3f[] arnold:points = [(0.784501, 84.2, 1.993953), (0.784501, 87.27203, 1.993953), (1.1599045, 90.42796, 2.1675208), (1.1599045, 93.5, 2.1675208), (1.8939531, 84.2, 0.88450104), (1.8939531, 87.26902, 0.88450104), (1.9285809, 90.43098, 0.88822836), (1.9285809, 93.5, 0.88822836), (1.8939531, 84.2, -0.68450105), (1.8939531, 87.271164, -0.68450105), (1.5675209, 90.42883, -0.55990446), (1.5675209, 93.5, -0.55990446), (0.784501, 84.2, -1.7939531), (0.784501, 87.2772, -1.7939531), (0.28822836, 90.4228, -1.328581), (0.28822836, 93.5, -1.328581), (-0.784501, 84.2, -1.7939531), (-0.784501, 87.283585, -1.7939531), (-1.1599045, 90.41642, -0.9675209), (-1.1599045, 93.5, -0.9675209), (-1.8939531, 84.2, -0.68450105), (-1.8939531, 87.28658, -0.68450105), (-1.9285809, 90.41342, 0.31177166), (-1.9285809, 93.5, 0.31177166), (-1.8939531, 84.2, 0.88450104), (-1.8939531, 87.28445, 0.88450104), (-1.5675209, 90.41555, 1.7599044), (-1.5675209, 93.5, 1.7599044), (-0.784501, 84.2, 1.993953), (-0.784501, 87.27843, 1.993953), (-0.28822836, 90.42158, 2.528581), (-0.28822836, 93.5, 2.528581)]
+            float[] arnold:radius = [0.5]
+            rel material:binding = </H5/looks/muscle>
+        }
+    }
+
+    def ArnoldProceduralCustom "suit" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        vector3f[] arnold:arm_l = [(2.5, 74.3, 0), (8.6, 74.6, 0.1), (13.8, 71.2, 0.5), (17.9, 63, 1.3), (20, 53.8, 3.5), (20.6, 45.5, 7)]
+        vector3f[] arnold:arm_r = [(-2.5, 74.3, 0), (-8.6, 74.6, 0.1), (-13.8, 71.2, 0.5), (-17.9, 63, 1.3), (-20, 53.8, 3.5), (-20.6, 45.5, 7)]
+        float[] arnold:arm_radius = [4.2, 4.7, 4.5, 3.95, 3.5, 3.1]
+        int arnold:fibres = 6
+        float arnold:fuzz = 1
+        vector3f arnold:glow_at = (4.5, 69.3, 11.05)
+        float arnold:glow_radius = 2.05
+        float arnold:glow_width = 0.44
+        vector3f[] arnold:leg_l = [(6.4, 50, 0.6), (7.2, 38, 1), (7.5, 26, 1.6), (7.5, 15, 0.6), (7.4404273, 8.02, -0.4964384), (7.6072307, 4.97, 0.89358914), (8.314159, 4.22, 5.9453464), (8.9635, 3.97, 10.097557), (9.273278, 3.89, 12.17545), (9.416252, 3.82, 13.1151085)]
+        vector3f[] arnold:leg_r = [(-6.4, 50, 0.6), (-7.2, 38, 1), (-7.5, 26, 1.6), (-7.5, 15, 0.6), (-7.4404273, 8.02, -0.4964384), (-7.6072307, 4.97, 0.89358914), (-8.314159, 4.22, 5.9453464), (-8.9635, 3.97, 10.097557), (-9.273278, 3.89, 12.17545), (-9.416252, 3.82, 13.1151085)]
+        float[] arnold:leg_radius = [6.4, 6.2, 5.3, 4.8, 4.25, 4.1, 3.95, 3.75, 2.75, 0.14]
+        uniform string arnold:node_entry = "h5_suit"
+        string arnold:only = "wool"
+        int arnold:plies = 3
+        rel material:binding = </H5/looks/wool>
+    }
+
+    def ArnoldProceduralCustom "ring" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+        prepend inherits = </H5/suit>
+    )
+    {
+        string arnold:only = "light"
+        rel material:binding = </H5/looks/light>
+    }
+
+    def Xform "hand_l"
+    {
+        matrix4d xformOp:transform = ( (0.207469553317262, -0.4188344745963639, -1.0288022488971937, 0), (0.07510189397430424, -1.0389095333112057, 0.4380943815167737, 0), (-1.1082491100685836, -0.1488108345675133, -0.16290870310548802, 0), (20.626584741229845, 45.132244412987184, 7.155077657174079, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+
+        def ArnoldProceduralCustom "flesh" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float arnold:cell = 0.045
+            bool arnold:mirror = 1
+            uniform string arnold:node_entry = "h5_part"
+            string arnold:part = "hand.flesh"
+            rel material:binding = </H5/looks/silicone>
+        }
+
+        def ArnoldProceduralCustom "bones" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float arnold:cell = 0.045
+            bool arnold:mirror = 1
+            uniform string arnold:node_entry = "h5_part"
+            string arnold:part = "hand.bones"
+            rel material:binding = </H5/looks/ceramic>
+        }
+
+        def ArnoldProceduralCustom "pins" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float arnold:cell = 0.02
+            bool arnold:mirror = 1
+            uniform string arnold:node_entry = "h5_part"
+            string arnold:part = "hand.pins"
+            rel material:binding = </H5/looks/anodised>
+        }
+
+        def ArnoldProceduralCustom "nails" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float arnold:cell = 0.02
+            bool arnold:mirror = 1
+            uniform string arnold:node_entry = "h5_part"
+            string arnold:part = "hand.nails"
+            rel material:binding = </H5/looks/nail>
+        }
+    }
+
+    def Xform "foot_l"
+    {
+        matrix4d xformOp:transform = ( (0.9928768384869221, 0, -0.11914522061843064, 0), (0, 1, 0, 0), (0.11914522061843064, 0, 0.9928768384869221, 0), (7.5, 0.42, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+
+        def ArnoldProceduralCustom "sole" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float arnold:cell = 0.05
+            uniform string arnold:node_entry = "h5_part"
+            string arnold:part = "foot.sole"
+            rel material:binding = </H5/looks/sole>
+        }
+    }
+
+    def Xform "hand_r"
+    {
+        matrix4d xformOp:transform = ( (0.207469553317262, 0.4188344745963639, 1.0288022488971937, 0), (-0.07510189397430424, -1.0389095333112057, 0.4380943815167737, 0), (1.1082491100685836, -0.1488108345675133, -0.16290870310548802, 0), (-20.626584741229845, 45.132244412987184, 7.155077657174079, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+
+        def ArnoldProceduralCustom "flesh" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float arnold:cell = 0.045
+            bool arnold:mirror = 0
+            uniform string arnold:node_entry = "h5_part"
+            string arnold:part = "hand.flesh"
+            rel material:binding = </H5/looks/silicone>
+        }
+
+        def ArnoldProceduralCustom "bones" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float arnold:cell = 0.045
+            bool arnold:mirror = 0
+            uniform string arnold:node_entry = "h5_part"
+            string arnold:part = "hand.bones"
+            rel material:binding = </H5/looks/ceramic>
+        }
+
+        def ArnoldProceduralCustom "pins" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float arnold:cell = 0.02
+            bool arnold:mirror = 0
+            uniform string arnold:node_entry = "h5_part"
+            string arnold:part = "hand.pins"
+            rel material:binding = </H5/looks/anodised>
+        }
+
+        def ArnoldProceduralCustom "nails" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float arnold:cell = 0.02
+            bool arnold:mirror = 0
+            uniform string arnold:node_entry = "h5_part"
+            string arnold:part = "hand.nails"
+            rel material:binding = </H5/looks/nail>
+        }
+    }
+
+    def Xform "foot_r"
+    {
+        matrix4d xformOp:transform = ( (0.9928768384869221, -0, 0.11914522061843064, 0), (0, 1, 0, 0), (-0.11914522061843064, 0, 0.9928768384869221, 0), (-7.5, 0.42, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+
+        def ArnoldProceduralCustom "sole" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float arnold:cell = 0.05
+            uniform string arnold:node_entry = "h5_part"
+            string arnold:part = "foot.sole"
+            rel material:binding = </H5/looks/sole>
+        }
+    }
+    variantSet "colour" = {
+        "clay" {
+            over "looks"
+            {
+                over "wool"
+                {
+                    over "shade"
+                    {
+                        color3f inputs:param_shade = (0.78, 0.235, 0.11)
+                    }
+
+                    over "surface"
+                    {
+                        color3f inputs:fuzz_color = (1, 0.37375, 0.2175)
+                    }
+                }
+
+                over "earcloth"
+                {
+                    over "surface"
+                    {
+                        color3f inputs:base_color = (0.6396, 0.1927, 0.0902)
+                    }
+                }
+
+                over "light"
+                {
+                    over "cord"
+                    {
+                        color3f inputs:param_light = (1, 0.58, 0.27)
+                    }
+                }
+
+                over "porcelain"
+                {
+                    over "surface"
+                    {
+                        color3f inputs:base_color = (0.915, 0.875, 0.84)
+                        color3f inputs:subsurface_color = (0.915, 0.875, 0.84)
+                    }
+                }
+
+                over "lid"
+                {
+                    over "surface"
+                    {
+                        color3f inputs:base_color = (0.915, 0.875, 0.84)
+                        color3f inputs:subsurface_color = (0.915, 0.875, 0.84)
+                    }
+                }
+            }
+
+        }
+        "ink" {
+            over "looks"
+            {
+                over "wool"
+                {
+                    over "shade"
+                    {
+                        color3f inputs:param_shade = (0.06, 0.092, 0.175)
+                    }
+
+                    over "surface"
+                    {
+                        color3f inputs:fuzz_color = (0.155, 0.195, 0.29875)
+                    }
+                }
+
+                over "earcloth"
+                {
+                    over "surface"
+                    {
+                        color3f inputs:base_color = (0.0492, 0.07544, 0.1435)
+                    }
+                }
+
+                over "light"
+                {
+                    over "cord"
+                    {
+                        color3f inputs:param_light = (0.55, 0.78, 1)
+                    }
+                }
+
+                over "porcelain"
+                {
+                    over "surface"
+                    {
+                        color3f inputs:base_color = (0.86, 0.88, 0.91)
+                        color3f inputs:subsurface_color = (0.86, 0.88, 0.91)
+                    }
+                }
+
+                over "lid"
+                {
+                    over "surface"
+                    {
+                        color3f inputs:base_color = (0.86, 0.88, 0.91)
+                        color3f inputs:subsurface_color = (0.86, 0.88, 0.91)
+                    }
+                }
+            }
+
+        }
+        "marigold" {
+            over "looks"
+            {
+                over "wool"
+                {
+                    over "shade"
+                    {
+                        color3f inputs:param_shade = (0.96, 0.44, 0.03)
+                    }
+
+                    over "surface"
+                    {
+                        color3f inputs:fuzz_color = (1, 0.63, 0.1175)
+                    }
+                }
+
+                over "earcloth"
+                {
+                    over "surface"
+                    {
+                        color3f inputs:base_color = (0.7872, 0.3608, 0.0246)
+                    }
+                }
+
+                over "light"
+                {
+                    over "cord"
+                    {
+                        color3f inputs:param_light = (1, 0.86, 0.55)
+                    }
+                }
+
+                over "porcelain"
+                {
+                    over "surface"
+                    {
+                        color3f inputs:base_color = (0.92, 0.89, 0.83)
+                        color3f inputs:subsurface_color = (0.92, 0.89, 0.83)
+                    }
+                }
+
+                over "lid"
+                {
+                    over "surface"
+                    {
+                        color3f inputs:base_color = (0.92, 0.89, 0.83)
+                        color3f inputs:subsurface_color = (0.92, 0.89, 0.83)
+                    }
+                }
+            }
+
+        }
+        "moss" {
+            over "looks"
+            {
+                over "wool"
+                {
+                    over "shade"
+                    {
+                        color3f inputs:param_shade = (0.3, 0.375, 0.16)
+                    }
+
+                    over "surface"
+                    {
+                        color3f inputs:fuzz_color = (0.455, 0.54875, 0.28)
+                    }
+                }
+
+                over "earcloth"
+                {
+                    over "surface"
+                    {
+                        color3f inputs:base_color = (0.246, 0.3075, 0.1312)
+                    }
+                }
+
+                over "light"
+                {
+                    over "cord"
+                    {
+                        color3f inputs:param_light = (1, 0.74, 0.3)
+                    }
+                }
+
+                over "porcelain"
+                {
+                    over "surface"
+                    {
+                        color3f inputs:base_color = (0.885, 0.905, 0.85)
+                        color3f inputs:subsurface_color = (0.885, 0.905, 0.85)
+                    }
+                }
+
+                over "lid"
+                {
+                    over "surface"
+                    {
+                        color3f inputs:base_color = (0.885, 0.905, 0.85)
+                        color3f inputs:subsurface_color = (0.885, 0.905, 0.85)
+                    }
+                }
+            }
+
+        }
+        "oat" {
+            over "looks"
+            {
+                over "wool"
+                {
+                    over "shade"
+                    {
+                        color3f inputs:param_shade = (0.95, 0.885, 0.775)
+                    }
+
+                    over "surface"
+                    {
+                        color3f inputs:fuzz_color = (1, 1, 1)
+                    }
+                }
+
+                over "earcloth"
+                {
+                    over "surface"
+                    {
+                        color3f inputs:base_color = (0.779, 0.7257, 0.6355)
+                    }
+                }
+
+                over "light"
+                {
+                    over "cord"
+                    {
+                        color3f inputs:param_light = (1, 0.52, 0.17)
+                    }
+                }
+
+                over "porcelain"
+                {
+                    over "surface"
+                    {
+                        color3f inputs:base_color = (0.915, 0.905, 0.88)
+                        color3f inputs:subsurface_color = (0.915, 0.905, 0.88)
+                    }
+                }
+
+                over "lid"
+                {
+                    over "surface"
+                    {
+                        color3f inputs:base_color = (0.915, 0.905, 0.88)
+                        color3f inputs:subsurface_color = (0.915, 0.905, 0.88)
+                    }
+                }
+            }
+
+        }
+    }
+}
+

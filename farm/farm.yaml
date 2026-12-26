@@ -1,0 +1,230 @@
+AWSTemplateFormatVersion: 2010-09-09
+Description: H5 - Arnold on AWS Deadline Cloud, driven by Claude. One queue, two kinds of machine (at most one of each) and a spending limit. Empty the bucket and delete this stack to remove all of it.
+
+Parameters:
+  BudgetDollars:
+    Type: Number
+    Default: 12
+    Description: The farm stops all work when its estimated spend gets to 90% of this.
+  BudgetStart:
+    Type: String
+    Default: '2026-12-24T00:00:00Z'
+  BudgetEnd:
+    Type: String
+    Default: '2027-01-31T00:00:00Z'
+    Description: After this the farm has no budget, and with no budget the queue starts nothing.
+  IdleSeconds:
+    Type: Number
+    Default: 600
+    Description: How long a machine waits for more work before it is given back.
+  BigCoresAtLeast:
+    Type: Number
+    Default: 32
+    Description: Wait-and-save machines are only offered for a range of sizes, not for one size.
+  BigCores:
+    Type: Number
+    Default: 48
+  BigMarket:
+    Type: String
+    Default: wait-and-save
+    AllowedValues: [wait-and-save, spot, on-demand]
+  SmallCores:
+    Type: Number
+    Default: 16
+  SmallMarket:
+    Type: String
+    Default: spot
+    AllowedValues: [wait-and-save, spot, on-demand]
+
+Resources:
+  Bucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      PublicAccessBlockConfiguration: { BlockPublicAcls: true, BlockPublicPolicy: true, IgnorePublicAcls: true, RestrictPublicBuckets: true }
+      OwnershipControls: { Rules: [ { ObjectOwnership: BucketOwnerEnforced } ] }
+      BucketEncryption: { ServerSideEncryptionConfiguration: [ { ServerSideEncryptionByDefault: { SSEAlgorithm: AES256 } } ] }
+      LifecycleConfiguration: { Rules: [ { Id: unfinished-uploads, Status: Enabled, AbortIncompleteMultipartUpload: { DaysAfterInitiation: 2 } } ] }
+
+  BucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref Bucket
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Sid: EncryptedConnectionsOnly
+            Effect: Deny
+            Principal: '*'
+            Action: 's3:*'
+            Resource: [ !GetAtt Bucket.Arn, !Sub '${Bucket.Arn}/*' ]
+            Condition: { Bool: { aws:SecureTransport: 'false' } }
+
+  Farm:
+    Type: AWS::Deadline::Farm
+    Properties:
+      DisplayName: h5
+      Description: Arnold renders of H5
+
+  # What a render may touch: this farm's own bucket and logs, and AWS's store of render software. Nothing else.
+  QueueRole:
+    Type: AWS::IAM::Role
+    Properties:
+      Description: Used by renders on the h5 farm
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: { Service: [ !Sub 'deadline.${AWS::URLSuffix}', !Sub 'credentials.deadline.${AWS::URLSuffix}' ] }
+            Action: 'sts:AssumeRole'
+            Condition:
+              StringEquals: { aws:SourceAccount: !Ref AWS::AccountId }
+              ArnEquals: { aws:SourceArn: !Ref Farm }
+      Policies:
+        - PolicyName: renders
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Sid: OwnBucket
+                Effect: Allow
+                Action: [ s3:GetObject, s3:PutObject, s3:ListBucket, s3:GetBucketLocation ]
+                Resource: [ !GetAtt Bucket.Arn, !Sub '${Bucket.Arn}/*' ]
+                Condition: { StringEquals: { aws:ResourceAccount: !Ref AWS::AccountId } }
+              - Sid: OwnLogs
+                Effect: Allow
+                Action: logs:GetLogEvents
+                Resource: !Sub 'arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:log-group:/aws/deadline/${Farm.FarmId}/*'
+              - Sid: RenderSoftware
+                Effect: Allow
+                Action: [ s3:GetObject, s3:ListBucket ]
+                Resource: '*'
+                Condition:
+                  ArnLike: { s3:DataAccessPointArn: !Sub 'arn:${AWS::Partition}:s3:*:*:accesspoint/deadline-software-*' }
+                  StringEquals: { s3:AccessPointNetworkOrigin: VPC }
+
+  FleetRole:
+    Type: AWS::IAM::Role
+    Properties:
+      Description: Used by the machines of the h5 farm to take jobs and write logs
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal: { Service: !Sub 'credentials.deadline.${AWS::URLSuffix}' }
+            Action: 'sts:AssumeRole'
+            Condition:
+              StringEquals: { aws:SourceAccount: !Ref AWS::AccountId }
+              ArnEquals: { aws:SourceArn: !Ref Farm }
+      ManagedPolicyArns: [ !Sub 'arn:${AWS::Partition}:iam::aws:policy/AWSDeadlineCloud-FleetWorker' ]
+      Policies:
+        - PolicyName: logs
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: logs:CreateLogStream
+                Resource: !Sub 'arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:*:/aws/deadline/${Farm.FarmId}/*'
+                Condition: { 'ForAnyValue:StringEquals': { aws:CalledVia: [ !Sub 'deadline.${AWS::URLSuffix}' ] } }
+              - Effect: Allow
+                Action: [ logs:PutLogEvents, logs:GetLogEvents ]
+                Resource: !Sub 'arn:${AWS::Partition}:logs:${AWS::Region}:${AWS::AccountId}:*:/aws/deadline/${Farm.FarmId}/*'
+
+  Queue:
+    Type: AWS::Deadline::Queue
+    Properties:
+      FarmId: !GetAtt Farm.FarmId
+      DisplayName: renders
+      RoleArn: !GetAtt QueueRole.Arn
+      DefaultBudgetAction: STOP_SCHEDULING_AND_CANCEL_TASKS    # with no budget in force, nothing runs
+      JobAttachmentSettings: { S3BucketName: !Ref Bucket, RootPrefix: DeadlineCloud }
+
+  Budget:
+    Type: AWS::Deadline::Budget
+    Properties:
+      FarmId: !GetAtt Farm.FarmId
+      DisplayName: limit
+      Description: Stops the machines and everything on them
+      UsageTrackingResource: { QueueId: !GetAtt Queue.QueueId }
+      ApproximateDollarLimit: !Ref BudgetDollars
+      Actions:
+        - { Type: STOP_SCHEDULING_AND_CANCEL_TASKS, ThresholdPercentage: 90, Description: Cancel what is running and start nothing more }
+      Schedule: { Fixed: { StartTime: !Ref BudgetStart, EndTime: !Ref BudgetEnd } }
+
+  Software:
+    Type: AWS::Deadline::QueueEnvironment
+    Properties:
+      FarmId: !GetAtt Farm.FarmId
+      QueueId: !GetAtt Queue.QueueId
+      Priority: 1
+      TemplateType: YAML
+      Template: |
+        specificationVersion: environment-2023-09
+        parameterDefinitions:
+        - { name: CondaPackages, type: STRING, default: "" }
+        - { name: CondaChannels, type: STRING, default: deadline-cloud }
+        - { name: ChannelPriority, type: STRING, default: strict, allowedValues: [strict, disabled] }
+        environment:
+          name: Conda
+          script:
+            actions:
+              onEnter:
+                command: conda-queue-env-enter
+                args: ["--packages", "{{Param.CondaPackages}}", "--channels", "{{Param.CondaChannels}}", "--channel-priority", "{{Param.ChannelPriority}}", "--persist-envs-hashed", "~/.persisted_envs"]
+              onExit:
+                command: conda-queue-env-exit
+                args: ["--persist-envs-hashed", "~/.persisted_envs"]
+
+  Big:      # the limit is there before there is anything that can cost money
+    Type: AWS::Deadline::Fleet
+    DependsOn: Budget
+    Properties:
+      FarmId: !GetAtt Farm.FarmId
+      DisplayName: big
+      RoleArn: !GetAtt FleetRole.Arn
+      MinWorkerCount: 0
+      MaxWorkerCount: 1
+      Configuration:
+        ServiceManagedEc2:
+          InstanceCapabilities:
+            OsFamily: LINUX
+            CpuArchitectureType: x86_64
+            VCpuCount: { Min: !Ref BigCoresAtLeast, Max: !Ref BigCores }
+            MemoryMiB: { Min: 88000 }
+            RootEbsVolume: { SizeGiB: 100 }
+          InstanceMarketOptions: { Type: !Ref BigMarket }
+          AutoScalingConfiguration: { WorkerIdleDurationSeconds: !Ref IdleSeconds }
+
+  Small:
+    Type: AWS::Deadline::Fleet
+    DependsOn: Budget
+    Properties:
+      FarmId: !GetAtt Farm.FarmId
+      DisplayName: small
+      RoleArn: !GetAtt FleetRole.Arn
+      MinWorkerCount: 0
+      MaxWorkerCount: 1
+      Configuration:
+        ServiceManagedEc2:
+          InstanceCapabilities:
+            OsFamily: LINUX
+            CpuArchitectureType: x86_64
+            VCpuCount: { Min: !Ref SmallCores, Max: !Ref SmallCores }
+            MemoryMiB: { Min: 30000 }
+            AllowedInstanceTypes: [ c7a.4xlarge, m7a.4xlarge, c7i.4xlarge, c8i.4xlarge ]
+            RootEbsVolume: { SizeGiB: 60 }
+          InstanceMarketOptions: { Type: !Ref SmallMarket }
+          AutoScalingConfiguration: { WorkerIdleDurationSeconds: !Ref IdleSeconds }
+
+  BigOnQueue:
+    Type: AWS::Deadline::QueueFleetAssociation
+    Properties: { FarmId: !GetAtt Farm.FarmId, QueueId: !GetAtt Queue.QueueId, FleetId: !GetAtt Big.FleetId }
+  SmallOnQueue:
+    Type: AWS::Deadline::QueueFleetAssociation
+    Properties: { FarmId: !GetAtt Farm.FarmId, QueueId: !GetAtt Queue.QueueId, FleetId: !GetAtt Small.FleetId }
+
+Outputs:
+  Bucket: { Value: !Ref Bucket }
+  FarmId: { Value: !GetAtt Farm.FarmId }
+  QueueId: { Value: !GetAtt Queue.QueueId }
+  BigFleet: { Value: !GetAtt Big.FleetId }
+  SmallFleet: { Value: !GetAtt Small.FleetId }
+  BudgetId: { Value: !GetAtt Budget.BudgetId }

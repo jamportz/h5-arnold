@@ -1,0 +1,7 @@
+built/
+__pycache__/
+*.pyc
+*.exr
+*.log
+*.stats.json
+.DS_Store

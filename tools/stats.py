@@ -1,0 +1,7 @@
+"""stats.py -- what a render's log says about it. python3 tools/stats.py JOB shot..."""
+import os, re, sys
+def stats(job, n, d=None):
+    t = open(f"{os.environ.get('H5_OUT', 'out')}/{job}/{d or n}/{n}.log", errors='replace').read(); g = lambda p, c=float, k=1: (lambda m: c(m.group(k)) if m else None)(re.search(p, t)); s = lambda p: (lambda m: int(m[0] or 0) * 3600 + int(m[1]) * 60 + float(m[2]) if m else None)((re.findall(p, t) or [None])[-1]); H = r'(?:(\d+):)?(\d+):(\d+\.\d+)'
+    return dict(name=n, render=s('render done in ' + H), frame=s('frame time +' + H), gb=(g(r'peak CPU memory used +([\d.]+)MB') or 0) / 1024, tris=g(r'unique triangles +(\d+)', int), segs=sum(int(x) for x in re.findall(r'\| +(?:curve|curves) segments +(\d+)', t)) or None, size=(g(r'rendering image at (\d+) x (\d+)', int), g(r'rendering image at (\d+) x (\d+)', int, 2)), stitches=[(m[0], int(m[1]), int(m[2])) for m in re.findall(r'\[h5\] (\S+): (\d+) stitches, (\d+) m of yarn', t)], points=sum(int(x) for x in re.findall(r'strands, (\d+) points', t)), strands=sum(int(x) for x in re.findall(r': (\d+) strands', t)), fibres=sum(int(x) for x in re.findall(r', (\d+) fibres', t)), views=len(re.findall('render done in', t)), rays=g(r'100% done - (\d+) rays/pixel', int), warnings=len(re.findall('WARNING', t)), errors=len(re.findall('ERROR', t)))
+if __name__ == '__main__':
+    for n in sys.argv[2:]: print(stats(sys.argv[1], n))

@@ -1,0 +1,422 @@
+#usda 1.0
+(
+    metersPerUnit = 0.01
+    renderSettingsPrimPath = "/Render/settings"
+    upAxis = "Y"
+)
+
+def "H5" (
+    prepend references = @../h5.usda@
+)
+{
+    over "looks"
+    {
+        over "silicone"
+        {
+            over "surface"
+            {
+                color3f inputs:transmission_color = (0.965, 0.905, 0.845)
+                float inputs:transmission_depth = 2.2
+                color3f inputs:transmission_scatter = (0.6, 0.545, 0.49)
+                float inputs:transmission_scatter_anisotropy = 0.5
+            }
+        }
+    }
+
+    over "head" (
+        active = false
+    )
+    {
+    }
+
+    over "neck" (
+        active = false
+    )
+    {
+    }
+
+    over "hand_l" (
+        active = false
+    )
+    {
+    }
+
+    over "foot_l" (
+        active = false
+    )
+    {
+    }
+
+    over "foot_r" (
+        active = false
+    )
+    {
+    }
+
+    over "hand_r"
+    {
+        matrix4d xformOp:transform = ( (0.9661781901601941, 0.4750994179457471, 0.3430455478888826, 0), (-0.2656201353411346, 0.9447034312750795, -0.5602511674583537, 0), (-0.5223462918027931, 0.3983917293377251, 0.9194228523563941, 0), (1.6208454120335827, -10.62887617884524, -1.2323495483638394, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+
+        over "flesh"
+        {
+            float arnold:cell = 0.024
+            float[] arnold:fingers = [48.72, 60.77, 36.54, -5.55, 30, 38, 24, 0, 22, 30, 18, -7, 5.18, 17.34, 34.45, 55.52]
+        }
+
+        over "bones"
+        {
+            float arnold:cell = 0.03
+            float[] arnold:fingers = [48.72, 60.77, 36.54, -5.55, 30, 38, 24, 0, 22, 30, 18, -7, 5.18, 17.34, 34.45, 55.52]
+        }
+
+        over "pins"
+        {
+            float arnold:cell = 0.012
+            float[] arnold:fingers = [48.72, 60.77, 36.54, -5.55, 30, 38, 24, 0, 22, 30, 18, -7, 5.18, 17.34, 34.45, 55.52]
+        }
+
+        over "nails"
+        {
+            float arnold:cell = 0.012
+            float[] arnold:fingers = [48.72, 60.77, 36.54, -5.55, 30, 38, 24, 0, 22, 30, 18, -7, 5.18, 17.34, 34.45, 55.52]
+        }
+    }
+
+    over "suit"
+    {
+        vector3f[] arnold:arm_l = []
+        vector3f[] arnold:arm_r = [(8.672708, -35.7095, 10.041575), (6.792211, -29.021332, 7.7391953), (4.9117146, -22.333166, 4.924815), (3.26628, -16.481022, 2.042233), (1.6678578, -10.796081, -1.13335)]
+        float[] arnold:arm_radius = [4.6, 4.4, 4, 3.6, 3.15]
+        bool arnold:body = 0
+        int arnold:fibres = 9
+        float arnold:folds = 1.2
+        float arnold:fuzz = 1.6
+        float arnold:glow_radius = 0
+        vector3f[] arnold:leg_l = []
+        vector3f[] arnold:leg_r = []
+        bool arnold:neck = 0
+        int arnold:steps = 16
+    }
+
+    def ArnoldProceduralCustom "tendons" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        int[] arnold:counts = [5, 5, 5, 5]
+        int arnold:fibres = 26
+        string arnold:kind = "bundle"
+        uniform string arnold:node_entry = "h5_muscle"
+        vector3f[] arnold:points = [(2.1071498, -9.51522, -0.9525407), (1.8168705, -2.114639, -4.3376656), (-0.021394446, 0.53108746, -3.5449128), (-0.73612934, 0.66962594, -1.4882098), (-0.7459096, -0.12692314, 0.10828359), (1.2786521, -9.922617, -1.2467022), (-0.76380426, -2.77671, -5.3908734), (-2.3359606, 0.5306592, -5.543465), (-3.6477723, 2.173488, -4.124013), (-4.514145, 2.82064, -2.580169), (0.45015433, -10.330015, -1.5408638), (-3.0343225, -4.245038, -6.007201), (-4.532479, -1.5799004, -6.651575), (-5.784413, 0.09396264, -5.997623), (-6.7489867, 1.1644154, -5.0213323), (2.218713, -9.427598, -0.85768557), (2.6587017, -7.987079, -0.8621304), (2.2961552, -4.9270654, -0.6589035), (1.67184, -1.9574655, -0.4300815), (0.75718343, -0.2949037, -0.23643474)]
+        float[] arnold:radius = [0.15]
+        float arnold:twist = 1.2
+        rel material:binding = </H5/looks/muscle>
+    }
+}
+
+def "Render"
+{
+    def RenderSettings "settings"
+    {
+        float arnold:global:AA_adaptive_threshold = 0.03
+        float arnold:global:AA_sample_clamp = 30
+        int arnold:global:AA_samples = 3
+        int arnold:global:AA_samples_max = 9
+        bool arnold:global:abort_on_error = 0
+        bool arnold:global:enable_adaptive_sampling = 1
+        int arnold:global:GI_diffuse_depth = 3
+        int arnold:global:GI_diffuse_samples = 1
+        int arnold:global:GI_specular_depth = 3
+        int arnold:global:GI_specular_samples = 1
+        int arnold:global:GI_sss_samples = 1
+        int arnold:global:GI_total_depth = 16
+        int arnold:global:GI_transmission_depth = 14
+        int arnold:global:GI_transmission_samples = 1
+        int arnold:global:GI_volume_depth = 5
+        int arnold:global:GI_volume_samples = 1
+        custom string arnold:global:imager = "/Render/imagers"
+        float arnold:global:indirect_sample_clamp = 6
+        int arnold:global:light_samples = 0
+        float arnold:global:low_light_threshold = 0.001
+        bool arnold:global:texture_auto_generate_tx = 0
+        rel camera = </camera>
+        rel products = </Render/product>
+        uniform int2 resolution = (1200, 1500)
+    }
+
+    def RenderProduct "product"
+    {
+        rel orderedVars = [
+            </Render/vars/RGBA>,
+            </Render/vars/RGBA_window>,
+            </Render/vars/RGBA_sun>,
+            </Render/vars/RGBA_strip>,
+            </Render/vars/RGBA_top>,
+            </Render/vars/N>,
+            </Render/vars/albedo>,
+        ]
+        token productName = "flower.exr"
+        uniform token productType = "arnold"
+    }
+
+    def "vars"
+    {
+        def RenderVar "RGBA"
+        {
+            string arnold:filter = "gaussian_filter"
+            float arnold:width = 2
+            uniform token dataType = "color4h"
+            string driver:parameters:aov:name = "RGBA"
+            uniform string sourceName = "RGBA"
+            uniform token sourceType = "raw"
+        }
+
+        def RenderVar "RGBA_window"
+        {
+            string arnold:filter = "gaussian_filter"
+            float arnold:width = 2
+            uniform token dataType = "color4h"
+            string driver:parameters:aov:name = "RGBA_window"
+            uniform string sourceName = "RGBA_window"
+            uniform token sourceType = "raw"
+        }
+
+        def RenderVar "RGBA_sun"
+        {
+            string arnold:filter = "gaussian_filter"
+            float arnold:width = 2
+            uniform token dataType = "color4h"
+            string driver:parameters:aov:name = "RGBA_sun"
+            uniform string sourceName = "RGBA_sun"
+            uniform token sourceType = "raw"
+        }
+
+        def RenderVar "RGBA_strip"
+        {
+            string arnold:filter = "gaussian_filter"
+            float arnold:width = 2
+            uniform token dataType = "color4h"
+            string driver:parameters:aov:name = "RGBA_strip"
+            uniform string sourceName = "RGBA_strip"
+            uniform token sourceType = "raw"
+        }
+
+        def RenderVar "RGBA_top"
+        {
+            string arnold:filter = "gaussian_filter"
+            float arnold:width = 2
+            uniform token dataType = "color4h"
+            string driver:parameters:aov:name = "RGBA_top"
+            uniform string sourceName = "RGBA_top"
+            uniform token sourceType = "raw"
+        }
+
+        def RenderVar "N"
+        {
+            string arnold:filter = "gaussian_filter"
+            float arnold:width = 2
+            uniform token dataType = "normal3h"
+            string driver:parameters:aov:name = "N"
+            uniform string sourceName = "N"
+            uniform token sourceType = "raw"
+        }
+
+        def RenderVar "albedo"
+        {
+            string arnold:filter = "gaussian_filter"
+            float arnold:width = 2
+            uniform token dataType = "color3h"
+            string driver:parameters:aov:name = "albedo"
+            uniform string sourceName = "albedo"
+            uniform token sourceType = "raw"
+        }
+    }
+
+    def ArnoldNodeGraph "imagers"
+    {
+        custom token outputs:input
+        prepend token outputs:input.connect = </Render/imagers/imager_denoiser_oidn.outputs:out>
+
+        def Shader "imager_denoiser_oidn"
+        {
+            uniform token info:id = "arnold:imager_denoiser_oidn"
+            string inputs:output_suffix = "_dn"
+            token outputs:out
+        }
+    }
+}
+
+def Xform "flower"
+{
+    def "looks"
+    {
+        def Material "fluff"
+        {
+            token outputs:arnold:surface.connect = </flower/looks/fluff/surface.outputs:out>
+
+            def Shader "surface"
+            {
+                uniform token info:id = "arnold:standard_hair"
+                float inputs:base = 1
+                color3f inputs:base_color = (0.97, 0.96, 0.93)
+                float inputs:diffuse = 0.1
+                color3f inputs:diffuse_color = (0.95, 0.94, 0.9)
+                float inputs:ior = 1.45
+                float inputs:melanin = 0
+                float inputs:roughness = 0.28
+                float inputs:roughness_azimuthal = 0.35
+                token outputs:out
+            }
+        }
+
+        def Material "nut"
+        {
+            token outputs:arnold:surface.connect = </flower/looks/nut/surface.outputs:out>
+
+            def Shader "surface"
+            {
+                uniform token info:id = "arnold:openpbr_surface"
+                color3f inputs:base_color = (0.34, 0.215, 0.105)
+                float inputs:specular_roughness = 0.5
+                token outputs:out
+            }
+        }
+
+        def Material "stem"
+        {
+            token outputs:arnold:surface.connect = </flower/looks/stem/surface.outputs:out>
+
+            def Shader "surface"
+            {
+                uniform token info:id = "arnold:openpbr_surface"
+                color3f inputs:base_color = (0.42, 0.47, 0.19)
+                float inputs:specular_roughness = 0.36
+                color3f inputs:subsurface_color = (0.6, 0.66, 0.27)
+                float inputs:subsurface_radius = 0.22
+                float inputs:subsurface_weight = 0.75
+                token outputs:out
+            }
+        }
+    }
+
+    def ArnoldProceduralCustom "clock" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        vector3f arnold:bare = (0.75, 0.55, 0.15)
+        float arnold:gone = 0.3
+        int arnold:hairs = 110
+        vector3f[] arnold:loose = [(4.9, 14.6, 1.6), (7.6, 17.4, -1), (9.3, 13.6, -4), (6.6, 20, -3), (3.4, 17.6, 3.2)]
+        vector3f[] arnold:loose_axis = [(0.55, 0.8, 0.1), (0.7, 0.65, 0.2), (0.35, 0.9, -0.2), (0.8, 0.5, 0.1), (0.2, 0.95, 0.2)]
+        uniform string arnold:node_entry = "h5_dandelion"
+        string arnold:only = "fluff"
+        int arnold:seeds = 185
+        vector3f[] arnold:stem = [(-0.9, -7.6, 0.5), (-0.35, -3.6, 0.15), (0, 0, 0), (0.12, 4, 0), (0.26, 8, 0.12), (0.25, 11.6, 0.3)]
+        float arnold:stem_radius = 0.18
+        rel material:binding = </flower/looks/fluff>
+    }
+
+    def ArnoldProceduralCustom "seeds" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+        prepend inherits = </flower/clock>
+    )
+    {
+        string arnold:only = "seeds"
+        rel material:binding = </flower/looks/nut>
+    }
+
+    def ArnoldProceduralCustom "stem" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+        prepend inherits = </flower/clock>
+    )
+    {
+        string arnold:only = "stem"
+        rel material:binding = </flower/looks/stem>
+    }
+}
+
+def "set"
+{
+    def Material "paint"
+    {
+        token outputs:arnold:surface.connect = </set/paint/surface.outputs:out>
+
+        def Shader "surface"
+        {
+            uniform token info:id = "arnold:openpbr_surface"
+            color3f inputs:base_color = (0.03, 0.043, 0.058)
+            float inputs:base_diffuse_roughness = 0.5
+            float inputs:specular_roughness = 0.6
+            token outputs:out
+        }
+    }
+
+    def Mesh "wall" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        int[] faceVertexCounts = [4]
+        int[] faceVertexIndices = [0, 1, 2, 3]
+        rel material:binding = </set/paint>
+        point3f[] points = [(-300, -300, -110), (300, -300, -110), (300, 300, -110), (-300, 300, -110)]
+        uniform token subdivisionScheme = "none"
+    }
+
+    def RectLight "window"
+    {
+        color3f inputs:color = (1, 0.8890454, 0.85094184)
+        float inputs:height = 110
+        float inputs:intensity = 3.4
+        float inputs:width = 70
+        string primvars:arnold:aov = "window"
+        matrix4d xformOp:transform = ( (0.6067742222107352, -0, 0.794874231096063, 0), (0.26676086518436126, 0.9420041049554625, -0.20363424823233686, 0), (-0.7487747886158083, 0.33560135018658366, 0.5715838081036705, 0), (-90, 45, 70, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def RectLight "sun"
+    {
+        color3f inputs:color = (1, 0.6986135, 0.45137054)
+        float inputs:height = 26
+        float inputs:intensity = 230
+        float inputs:width = 26
+        string primvars:arnold:aov = "sun"
+        matrix4d xformOp:transform = ( (-0.8123589754478612, 0, -0.5831576930893574, 0), (-0.3272328045690435, 0.8277212599401056, 0.45584669293200103, 0), (0.48269202046768844, 0.5611394798471802, -0.6724067946813571, 0), (62, 74, -84, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def RectLight "strip"
+    {
+        color3f inputs:color = (0.7442881, 0.7878444, 1)
+        float inputs:height = 110
+        float inputs:intensity = 16
+        float inputs:width = 22
+        string primvars:arnold:aov = "strip"
+        matrix4d xformOp:transform = ( (-0.6985732240771282, 0, 0.7155385738047155, 0), (0.15410813859420674, 0.9765317201065175, 0.15045424967356308, 0), (-0.6987461142800833, 0.21537362797196433, -0.6821789121283938, 0), (-70, 26, -70, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def RectLight "top"
+    {
+        color3f inputs:color = (0.55, 0.75, 1)
+        float inputs:height = 150
+        float inputs:intensity = 1.5
+        float inputs:width = 150
+        string primvars:arnold:aov = "top"
+        matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (30, 10, -92, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+}
+
+def Camera "camera"
+{
+    float2 clippingRange = (0.1, 100000)
+    float focalLength = 120.224495
+    float focusDistance = 117.28495
+    float fStop = 13
+    float horizontalAperture = 24
+    int primvars:arnold:aperture_blades = 9
+    float verticalAperture = 30
+    matrix4d xformOp:transform = ( (0.9985778027301954, 0, -0.05331389963729009, 0), (-0.0000451169980438588, 0.9999996419286511, -0.0008450485347897363, 0), (0.05331388054711013, 0.0008462520721763521, 0.9985774451680945, 0), (8, 4, 118, 1) )
+    uniform token[] xformOpOrder = ["xformOp:transform"]
+}
+

@@ -1,0 +1,941 @@
+#usda 1.0
+(
+    metersPerUnit = 0.01
+    renderSettingsPrimPath = "/Render/settings"
+    upAxis = "Y"
+)
+
+def "H5" (
+    prepend references = @../h5.usda@
+    variants = {
+        string colour = "stone"
+        string wear = "home"
+    }
+)
+{
+    over "upper"
+    {
+        matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 0, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+
+        over "head"
+        {
+            matrix4d xformOp:transform = ( (0.96, 0, -0, 0), (-0, 0.96, 0, 0), (0, 0, 0.96, 0), (0, 148.876, 0.864, 1) )
+            uniform token[] xformOpOrder = ["xformOp:transform"]
+
+            over "shell" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float arnold:lid_lower = 15
+                float arnold:lid_slant = 3
+                float arnold:lid_upper = 39
+                rel material:binding = </toon/face>
+            }
+
+            over "gasket" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float arnold:lid_lower = 15
+                float arnold:lid_slant = 3
+                float arnold:lid_upper = 39
+                rel material:binding = </toon/dark>
+            }
+
+            over "lids" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float arnold:lid_lower = 15
+                float arnold:lid_slant = 3
+                float arnold:lid_upper = 39
+                rel material:binding = </toon/white>
+            }
+
+            over "eye_l"
+            {
+                matrix4d xformOp:transform = ( (1.0693481849104325, -0, 0.03734246147167604, 0), (0, 1.07, 0, 0), (-0.03734246147167604, 0, 1.0693481849104325, 0), (7.45, -1.45, 9.55, 1) )
+                uniform token[] xformOpOrder = ["xformOp:transform"]
+
+                over "white" (
+                    prepend apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    rel material:binding = </toon/white>
+                }
+
+                over "barrel" (
+                    prepend apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    rel material:binding = </toon/ink>
+                }
+
+                over "lens" (
+                    prepend apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    rel material:binding = </toon/ink>
+                }
+
+                over "bezel" (
+                    prepend apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    rel material:binding = </toon/metal>
+                }
+
+                over "halo" (
+                    prepend apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    rel material:binding = </toon/lamp>
+                }
+
+                over "crystal" (
+                    active = false
+                )
+                {
+                }
+            }
+
+            over "eye_r"
+            {
+                matrix4d xformOp:transform = ( (1.0693481849104325, 0, -0.03734246147167604, 0), (-0, 1.07, 0, 0), (0.03734246147167604, 0, 1.0693481849104325, 0), (-7.45, -1.45, 9.55, 1) )
+                uniform token[] xformOpOrder = ["xformOp:transform"]
+
+                over "white" (
+                    prepend apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    rel material:binding = </toon/white>
+                }
+
+                over "barrel" (
+                    prepend apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    rel material:binding = </toon/ink>
+                }
+
+                over "lens" (
+                    prepend apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    rel material:binding = </toon/ink>
+                }
+
+                over "bezel" (
+                    prepend apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    rel material:binding = </toon/metal>
+                }
+
+                over "halo" (
+                    prepend apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    rel material:binding = </toon/lamp>
+                }
+
+                over "crystal" (
+                    active = false
+                )
+                {
+                }
+            }
+
+            over "ear_ring" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </toon/white>
+            }
+
+            over "dot" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </toon/dark>
+            }
+
+            over "ear_cloth" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </toon/cloth>
+            }
+
+            over "ear_glow" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </toon/cloth>
+            }
+
+            over "loop" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </toon/orange>
+            }
+        }
+
+        over "neck"
+        {
+            over "sleeve" (
+                active = false
+            )
+            {
+                float[] arnold:size = [0, 8.8, 0.48, -0, 1, 0, 3.25, 0.3]
+            }
+
+            over "spine" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float[] arnold:size = [0, 8.8, 0.48, -0, 1, 0, 3.25, 0.3]
+                rel material:binding = </toon/white>
+            }
+
+            over "muscles" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                int[] arnold:counts = [4, 4, 4, 4, 4, 4, 4, 4]
+                vector3f[] arnold:points = [(0.784501, 130.1, 1.8939531), (0.784501, 133.00444, 1.8939531), (1.1599045, 135.98755, 2.0475209), (1.1599045, 138.892, 2.0475209), (1.8939531, 130.1, 0.784501), (1.8939531, 133.00139, 0.784501), (1.9285809, 135.99062, 0.76822835), (1.9285809, 138.892, 0.76822835), (1.8939531, 130.1, -0.784501), (1.8939531, 133.00357, -0.784501), (1.5675209, 135.98843, -0.67990446), (1.5675209, 138.892, -0.67990446), (0.784501, 130.1, -1.8939531), (0.784501, 133.00969, -1.8939531), (0.28822836, 135.9823, -1.448581), (0.28822836, 138.892, -1.448581), (-0.784501, 130.1, -1.8939531), (-0.784501, 133.01617, -1.8939531), (-1.1599045, 135.97583, -1.0875208), (-1.1599045, 138.892, -1.0875208), (-1.8939531, 130.1, -0.784501), (-1.8939531, 133.01921, -0.784501), (-1.9285809, 135.97278, 0.19177164), (-1.9285809, 138.892, 0.19177164), (-1.8939531, 130.1, 0.784501), (-1.8939531, 133.01704, 0.784501), (-1.5675209, 135.97495, 1.6399044), (-1.5675209, 138.892, 1.6399044), (-0.784501, 130.1, 1.8939531), (-0.784501, 133.01094, 1.8939531), (-0.28822836, 135.98106, 2.408581), (-0.28822836, 138.892, 2.408581)]
+                rel material:binding = </toon/copper>
+            }
+        }
+
+        over "arm_l"
+        {
+            over "top"
+            {
+                matrix4d xformOp:transform = ( (0.9410775484027749, 0.11561164449813437, 0.31781597749115736, 0), (0.12705793633655954, -0.9917749448178198, -0.015451202073147274, 0), (0.3134155846573645, 0.054921821601686224, -0.9480265106028601, 0), (17.6, 120.1, 0, 1) )
+                uniform token[] xformOpOrder = ["xformOp:transform"]
+            }
+
+            over "low"
+            {
+                matrix4d xformOp:transform = ( (0.9410775484027749, 0.11561164449813438, 0.31781597749115736, 0), (-0.004385862065701243, -0.9355021794379954, 0.35329369719923015, 0), (0.33816240492722355, -0.33387066346595606, -0.8798730408250038, 0), (20.90350634475055, 94.31385143473668, -0.4017312539018292, 1) )
+                uniform token[] xformOpOrder = ["xformOp:transform"]
+
+                over "shell" (
+                    prepend apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    rel material:binding = </toon/white>
+                }
+
+                over "elbow_cap" (
+                    prepend apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    rel material:binding = </toon/white>
+                }
+
+                over "elbow_face" (
+                    prepend apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    rel material:binding = </toon/copper>
+                }
+
+                over "cuff" (
+                    prepend apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    rel material:binding = </toon/copper>
+                }
+
+                over "elbow_core" (
+                    prepend apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    rel material:binding = </toon/dark>
+                }
+            }
+        }
+
+        over "hand_l"
+        {
+            matrix4d xformOp:transform = ( (0.27095245577820004, -0.3485275349450282, -0.9195179846489706, 0), (-0.004473579307015268, -0.9542122230267553, 0.36035957114321476, 0), (-0.9833436600680081, -0.09169291581948923, -0.255005206598951, 0), (20.8, 72.23599999999999, 7.936000000000001, 1) )
+            uniform token[] xformOpOrder = ["xformOp:transform"]
+
+            over "flesh" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float[] arnold:fingers = [14, 20, 12, 7, 12, 22, 13, 0, 16, 26, 15, -7, 12, 18, 48, 32]
+                rel material:binding = </toon/skin>
+            }
+
+            over "nails" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float[] arnold:fingers = [14, 20, 12, 7, 12, 22, 13, 0, 16, 26, 15, -7, 12, 18, 48, 32]
+                rel material:binding = </toon/skin>
+            }
+        }
+
+        over "jumper" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            vector3f[] arnold:arm_l = [(2.5, 118.1, 0), (9.8, 120.5, 0), (16.4, 118.3, 0), (19.185682, 107.72265, -0.192831), (20.903507, 94.31385, -0.40173125), (20.866243, 86.36582, 2.599852)]
+            vector3f[] arnold:arm_r = [(-2.5, 118.1, 0), (-9.8, 120.5, 0), (-16.4, 118.3, 0), (-19.185682, 107.72265, -0.192831), (-20.903507, 94.31385, -0.40173125), (-20.866243, 86.36582, 2.599852)]
+            string arnold:mode = "surface"
+            string arnold:only = ""
+            rel material:binding = </toon/wool>
+        }
+
+        over "arm_r"
+        {
+            over "top"
+            {
+                matrix4d xformOp:transform = ( (0.9410775484027749, -0.11561164449813437, -0.31781597749115736, 0), (-0.12705793633655954, -0.9917749448178198, -0.015451202073147274, 0), (-0.3134155846573645, 0.054921821601686224, -0.9480265106028601, 0), (-17.6, 120.1, 0, 1) )
+                uniform token[] xformOpOrder = ["xformOp:transform"]
+            }
+
+            over "low"
+            {
+                matrix4d xformOp:transform = ( (0.9410775484027749, -0.11561164449813438, -0.31781597749115736, 0), (0.004385862065701243, -0.9355021794379954, 0.35329369719923015, 0), (-0.33816240492722355, -0.33387066346595606, -0.8798730408250038, 0), (-20.90350634475055, 94.31385143473668, -0.4017312539018292, 1) )
+                uniform token[] xformOpOrder = ["xformOp:transform"]
+
+                over "shell" (
+                    prepend apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    rel material:binding = </toon/white>
+                }
+
+                over "elbow_cap" (
+                    prepend apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    rel material:binding = </toon/white>
+                }
+
+                over "elbow_face" (
+                    prepend apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    rel material:binding = </toon/copper>
+                }
+
+                over "cuff" (
+                    prepend apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    rel material:binding = </toon/copper>
+                }
+
+                over "elbow_core" (
+                    prepend apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    rel material:binding = </toon/dark>
+                }
+            }
+        }
+
+        over "hand_r"
+        {
+            matrix4d xformOp:transform = ( (0.27095245577820004, 0.3485275349450282, 0.9195179846489706, 0), (0.004473579307015268, -0.9542122230267553, 0.36035957114321476, 0), (0.9833436600680081, -0.09169291581948923, -0.255005206598951, 0), (-20.8, 72.23599999999999, 7.936000000000001, 1) )
+            uniform token[] xformOpOrder = ["xformOp:transform"]
+
+            over "flesh" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float[] arnold:fingers = [14, 20, 12, 7, 12, 22, 13, 0, 16, 26, 15, -7, 12, 18, 48, 32]
+                rel material:binding = </toon/skin>
+            }
+
+            over "nails" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float[] arnold:fingers = [14, 20, 12, 7, 12, 22, 13, 0, 16, 26, 15, -7, 12, 18, 48, 32]
+                rel material:binding = </toon/skin>
+            }
+        }
+
+        over "ring" (
+            active = false
+        )
+        {
+        }
+    }
+
+    over "looks"
+    {
+        over "face"
+        {
+            over "light"
+            {
+                float inputs:param_blush = 0.5
+                float inputs:param_smile = 1
+            }
+        }
+    }
+
+    over "leg_l"
+    {
+        over "thigh"
+        {
+            matrix4d xformOp:transform = ( (0.9927245699469109, 0.017512806461060352, -0.11912694839362897, 0), (0.02794096160619319, -0.9958652017097505, 0.0864395898192445, 0), (-0.11712058268401047, -0.08913922612102622, -0.9891091787453509, 0), (8, 79.5, 0, 1) )
+            uniform token[] xformOpOrder = ["xformOp:transform"]
+
+            over "shell" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </toon/white>
+            }
+
+            over "hip_cap" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </toon/white>
+            }
+
+            over "hip_face" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </toon/copper>
+            }
+
+            over "hip_core" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </toon/dark>
+            }
+        }
+
+        over "shin"
+        {
+            matrix4d xformOp:transform = ( (0.9927245699469109, 0.017512806461060352, -0.11912694839362897, 0), (0.0024246201535075757, -0.9920730498385292, -0.12563910617793572, 0), (-0.12038292836125937, 0.12443619004910447, -0.9848977536603643, 0), (8.983521848538, 44.44554489981678, 3.0426735616374065, 1) )
+            uniform token[] xformOpOrder = ["xformOp:transform"]
+
+            over "shell" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </toon/white>
+            }
+
+            over "knee_cap" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </toon/white>
+            }
+
+            over "ankle_cap" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </toon/white>
+            }
+
+            over "knee_face" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </toon/copper>
+            }
+
+            over "ankle_face" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </toon/copper>
+            }
+
+            over "knee_core" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </toon/dark>
+            }
+
+            over "ankle_core" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </toon/dark>
+            }
+        }
+    }
+
+    over "foot_l"
+    {
+        matrix4d xformOp:transform = ( (0.9903417466743302, 0, -0.13864784453440623, 0), (0, 1, 0, 0), (0.13864784453440623, 0, 0.9903417466743302, 0), (9.2, 0, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+
+        over "upper" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding = </toon/white>
+        }
+
+        over "tread" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding = </toon/sole>
+        }
+    }
+
+    over "leg_r"
+    {
+        over "thigh"
+        {
+            matrix4d xformOp:transform = ( (0.9927245699469109, -0.017512806461060352, 0.11912694839362897, 0), (-0.02794096160619319, -0.9958652017097505, 0.0864395898192445, 0), (0.11712058268401047, -0.08913922612102622, -0.9891091787453509, 0), (-8, 79.5, 0, 1) )
+            uniform token[] xformOpOrder = ["xformOp:transform"]
+
+            over "shell" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </toon/white>
+            }
+
+            over "hip_cap" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </toon/white>
+            }
+
+            over "hip_face" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </toon/copper>
+            }
+
+            over "hip_core" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </toon/dark>
+            }
+        }
+
+        over "shin"
+        {
+            matrix4d xformOp:transform = ( (0.9927245699469109, -0.017512806461060352, 0.11912694839362897, 0), (-0.0024246201535075757, -0.9920730498385292, -0.12563910617793572, 0), (0.12038292836125937, 0.12443619004910447, -0.9848977536603643, 0), (-8.983521848538, 44.44554489981678, 3.0426735616374065, 1) )
+            uniform token[] xformOpOrder = ["xformOp:transform"]
+
+            over "shell" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </toon/white>
+            }
+
+            over "knee_cap" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </toon/white>
+            }
+
+            over "ankle_cap" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </toon/white>
+            }
+
+            over "knee_face" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </toon/copper>
+            }
+
+            over "ankle_face" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </toon/copper>
+            }
+
+            over "knee_core" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </toon/dark>
+            }
+
+            over "ankle_core" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                rel material:binding = </toon/dark>
+            }
+        }
+    }
+
+    over "foot_r"
+    {
+        matrix4d xformOp:transform = ( (0.9903417466743302, -0, 0.13864784453440623, 0), (0, 1, 0, 0), (-0.13864784453440623, 0, 0.9903417466743302, 0), (-9.2, 0, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+
+        over "upper" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding = </toon/white>
+        }
+
+        over "tread" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            rel material:binding = </toon/sole>
+        }
+    }
+
+    over "pelvis" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        rel material:binding = </toon/white>
+    }
+}
+
+def "Render"
+{
+    def RenderSettings "settings"
+    {
+        float arnold:global:AA_adaptive_threshold = 0.03
+        float arnold:global:AA_sample_clamp = 30
+        int arnold:global:AA_samples = 6
+        int arnold:global:AA_samples_max = 6
+        bool arnold:global:abort_on_error = 0
+        bool arnold:global:enable_adaptive_sampling = 0
+        int arnold:global:GI_diffuse_depth = 3
+        int arnold:global:GI_diffuse_samples = 1
+        int arnold:global:GI_specular_depth = 3
+        int arnold:global:GI_specular_samples = 1
+        int arnold:global:GI_sss_samples = 1
+        int arnold:global:GI_total_depth = 16
+        int arnold:global:GI_transmission_depth = 12
+        int arnold:global:GI_transmission_samples = 1
+        int arnold:global:GI_volume_depth = 4
+        int arnold:global:GI_volume_samples = 1
+        float arnold:global:indirect_sample_clamp = 6
+        int arnold:global:light_samples = 0
+        float arnold:global:low_light_threshold = 0.001
+        bool arnold:global:texture_auto_generate_tx = 0
+        rel camera = </camera>
+        rel products = </Render/product>
+        uniform int2 resolution = (1600, 1600)
+    }
+
+    def RenderProduct "product"
+    {
+        rel orderedVars = </Render/vars/RGBA>
+        token productName = "draw_dressed.exr"
+        uniform token productType = "arnold"
+    }
+
+    def "vars"
+    {
+        def RenderVar "RGBA"
+        {
+            string arnold:filter = "contour_filter"
+            float arnold:width = 3.4
+            uniform token dataType = "color4h"
+            string driver:parameters:aov:name = "RGBA"
+            uniform string sourceName = "RGBA"
+            uniform token sourceType = "raw"
+        }
+    }
+}
+
+def Scope "toon"
+{
+    def Material "face"
+    {
+        token outputs:arnold:surface.connect = </toon/face/surface.outputs:out>
+
+        def Shader "drawn"
+        {
+            uniform token info:id = "arnold:osl"
+            string inputs:code = """// The smile and the blush: light under the skin of his face, in the head's own centimetres.
+shader h5_face_drawn(float smile = 1 [[ string help = \"-1 sad to 1 glad\" ]], float blush = 0.5, float width = 0.17, color warm = color(1, 0.44, 0.105), color rose = color(1, 0.20, 0.12), float level = 1, output color out = 0)
+{
+    point p = transform(\"object\", P); out = 1;
+    if (p[2] > 0) {
+        float half_w = 2.35, u = p[0] / half_w, s = 1.28 * smile, y = p[1] + 6.45 - s * (u * u - 0.5), k = 2 * s * u / half_w;
+        float d = abs(y) / sqrt(1 + k * k), over = max(abs(p[0]) - half_w, 0); d = sqrt(d * d + over * over) / width;
+        float line = 1 - smoothstep(0.72, 1.25, d), halo = 0.11 * exp(-0.55 * d) + 0.020 * exp(-0.13 * d);
+        float cx = (abs(p[0]) - 11.75) / 1.95, cy = (p[1] + 5.55) / 1.25;
+        out = mix(color(1), color(0.90, 0.30, 0.05), line); out = mix(out, color(0.98, 0.72, 0.62), blush * 0.75 * (1 - smoothstep(0.9, 1.1, cx * cx + cy * cy)));
+    }
+}"""
+            float inputs:param_width = 0.2
+            token outputs:out
+        }
+
+        def Shader "surface"
+        {
+            uniform token info:id = "arnold:toon"
+            float inputs:angle_threshold = 32
+            float inputs:base = 0
+            color3f inputs:edge_color = (0.055, 0.045, 0.04)
+            float inputs:edge_width_scale = 1
+            float inputs:emission = 1
+            color3f inputs:emission_color.connect = </toon/face/drawn.outputs:out>
+            float inputs:specular = 0
+            token outputs:out
+        }
+    }
+
+    def Material "white"
+    {
+        token outputs:arnold:surface.connect = </toon/white/surface.outputs:out>
+
+        def Shader "surface"
+        {
+            uniform token info:id = "arnold:toon"
+            float inputs:angle_threshold = 32
+            float inputs:base = 0
+            color3f inputs:edge_color = (0.055, 0.045, 0.04)
+            float inputs:edge_width_scale = 1
+            float inputs:emission = 1
+            color3f inputs:emission_color = (1, 1, 1)
+            float inputs:specular = 0
+            token outputs:out
+        }
+    }
+
+    def Material "copper"
+    {
+        token outputs:arnold:surface.connect = </toon/copper/surface.outputs:out>
+
+        def Shader "surface"
+        {
+            uniform token info:id = "arnold:toon"
+            float inputs:angle_threshold = 32
+            float inputs:base = 0
+            color3f inputs:edge_color = (0.055, 0.045, 0.04)
+            float inputs:edge_width_scale = 0.4
+            float inputs:emission = 1
+            color3f inputs:emission_color = (0.86, 0.5, 0.33)
+            float inputs:specular = 0
+            token outputs:out
+        }
+    }
+
+    def Material "dark"
+    {
+        token outputs:arnold:surface.connect = </toon/dark/surface.outputs:out>
+
+        def Shader "surface"
+        {
+            uniform token info:id = "arnold:toon"
+            float inputs:angle_threshold = 32
+            float inputs:base = 0
+            color3f inputs:edge_color = (0.055, 0.045, 0.04)
+            float inputs:edge_width_scale = 0.4
+            float inputs:emission = 1
+            color3f inputs:emission_color = (0.22, 0.21, 0.205)
+            float inputs:specular = 0
+            token outputs:out
+        }
+    }
+
+    def Material "skin"
+    {
+        token outputs:arnold:surface.connect = </toon/skin/surface.outputs:out>
+
+        def Shader "surface"
+        {
+            uniform token info:id = "arnold:toon"
+            float inputs:angle_threshold = 32
+            float inputs:base = 0
+            color3f inputs:edge_color = (0.055, 0.045, 0.04)
+            float inputs:edge_width_scale = 0.8
+            float inputs:emission = 1
+            color3f inputs:emission_color = (0.955, 0.9, 0.85)
+            float inputs:specular = 0
+            token outputs:out
+        }
+    }
+
+    def Material "sole"
+    {
+        token outputs:arnold:surface.connect = </toon/sole/surface.outputs:out>
+
+        def Shader "surface"
+        {
+            uniform token info:id = "arnold:toon"
+            float inputs:angle_threshold = 32
+            float inputs:base = 0
+            color3f inputs:edge_color = (0.055, 0.045, 0.04)
+            float inputs:edge_width_scale = 0.6
+            float inputs:emission = 1
+            color3f inputs:emission_color = (0.6, 0.585, 0.56)
+            float inputs:specular = 0
+            token outputs:out
+        }
+    }
+
+    def Material "cloth"
+    {
+        token outputs:arnold:surface.connect = </toon/cloth/surface.outputs:out>
+
+        def Shader "surface"
+        {
+            uniform token info:id = "arnold:toon"
+            float inputs:angle_threshold = 32
+            float inputs:base = 0
+            color3f inputs:edge_color = (0.055, 0.045, 0.04)
+            float inputs:edge_width_scale = 0
+            float inputs:emission = 1
+            color3f inputs:emission_color = (0.72, 0.7, 0.66)
+            float inputs:specular = 0
+            token outputs:out
+        }
+    }
+
+    def Material "orange"
+    {
+        token outputs:arnold:surface.connect = </toon/orange/surface.outputs:out>
+
+        def Shader "surface"
+        {
+            uniform token info:id = "arnold:toon"
+            float inputs:angle_threshold = 32
+            float inputs:base = 0
+            color3f inputs:edge_color = (0.055, 0.045, 0.04)
+            float inputs:edge_width_scale = 0.5
+            float inputs:emission = 1
+            color3f inputs:emission_color = (0.86, 0.26, 0.04)
+            float inputs:specular = 0
+            token outputs:out
+        }
+    }
+
+    def Material "ink"
+    {
+        token outputs:arnold:surface.connect = </toon/ink/surface.outputs:out>
+
+        def Shader "surface"
+        {
+            uniform token info:id = "arnold:toon"
+            float inputs:angle_threshold = 32
+            float inputs:base = 0
+            color3f inputs:edge_color = (0.055, 0.045, 0.04)
+            float inputs:edge_width_scale = 0.3
+            float inputs:emission = 1
+            color3f inputs:emission_color = (0.055, 0.045, 0.04)
+            float inputs:specular = 0
+            token outputs:out
+        }
+    }
+
+    def Material "metal"
+    {
+        token outputs:arnold:surface.connect = </toon/metal/surface.outputs:out>
+
+        def Shader "surface"
+        {
+            uniform token info:id = "arnold:toon"
+            float inputs:angle_threshold = 32
+            float inputs:base = 0
+            color3f inputs:edge_color = (0.055, 0.045, 0.04)
+            float inputs:edge_width_scale = 0.4
+            float inputs:emission = 1
+            color3f inputs:emission_color = (0.8, 0.8, 0.8)
+            float inputs:specular = 0
+            token outputs:out
+        }
+    }
+
+    def Material "lamp"
+    {
+        token outputs:arnold:surface.connect = </toon/lamp/surface.outputs:out>
+
+        def Shader "surface"
+        {
+            uniform token info:id = "arnold:toon"
+            float inputs:angle_threshold = 32
+            float inputs:base = 0
+            color3f inputs:edge_color = (0.055, 0.045, 0.04)
+            float inputs:edge_width_scale = 0
+            float inputs:emission = 1
+            color3f inputs:emission_color = (1, 0.86, 0.66)
+            float inputs:specular = 0
+            token outputs:out
+        }
+    }
+
+    def Material "wool"
+    {
+        token outputs:arnold:surface.connect = </toon/wool/surface.outputs:out>
+
+        def Shader "surface"
+        {
+            uniform token info:id = "arnold:toon"
+            float inputs:angle_threshold = 32
+            float inputs:base = 0
+            color3f inputs:edge_color = (0.055, 0.045, 0.04)
+            float inputs:edge_width_scale = 1
+            float inputs:emission = 1
+            color3f inputs:emission_color = (0.8, 0.785, 0.755)
+            float inputs:specular = 0
+            token outputs:out
+        }
+    }
+
+    def Mesh "sheet" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
+    {
+        int[] faceVertexCounts = [4]
+        int[] faceVertexIndices = [0, 1, 2, 3]
+        rel material:binding = </toon/paper>
+        point3f[] points = [(-900, -819, -200), (900, -819, -200), (900, 981, -200), (-900, 981, -200)]
+        uniform token subdivisionScheme = "none"
+    }
+
+    def Material "paper"
+    {
+        token outputs:arnold:surface.connect = </toon/paper/surface.outputs:out>
+
+        def Shader "surface"
+        {
+            uniform token info:id = "arnold:flat"
+            color3f inputs:color = (1, 1, 1)
+            token outputs:out
+        }
+    }
+}
+
+def Camera "camera"
+{
+    float2 clippingRange = (0.1, 100000)
+    float focalLength = 245.45454
+    float focusDistance = 1800
+    float fStop = 0
+    float horizontalAperture = 24
+    float verticalAperture = 24
+    matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 81, 1800, 1) )
+    uniform token[] xformOpOrder = ["xformOp:transform"]
+}
+

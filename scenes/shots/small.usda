@@ -1,0 +1,367 @@
+#usda 1.0
+(
+    metersPerUnit = 0.01
+    renderSettingsPrimPath = "/Render/settings"
+    upAxis = "Y"
+)
+
+def "studio" (
+    prepend references = @../studio.usda@
+    variants = {
+        string paper = "marigold"
+    }
+)
+{
+}
+
+def "H5" (
+    prepend references = @../h5_small.usda@
+    variants = {
+        string colour = "marigold"
+        string wear = "home"
+    }
+)
+{
+    over "upper"
+    {
+        matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 0, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+
+        over "head"
+        {
+            matrix4d xformOp:transform = ( (0.6031592583252945, -0.06451565401244547, 0.12820545808906525, 0), (0.08525051311467992, 0.6065889198339115, -0.09582396541790664, 0), (-0.11546107183879956, 0.11084950483459455, 0.5989834122642803, 0), (1.2259930399340873, 62.46255170376015, -0.955768789481491, 1) )
+            uniform token[] xformOpOrder = ["xformOp:transform"]
+
+            over "shell"
+            {
+                float arnold:lid_lower = 15
+                float arnold:lid_slant = 5
+                float arnold:lid_upper = 51
+            }
+
+            over "gasket"
+            {
+                float arnold:lid_lower = 15
+                float arnold:lid_slant = 5
+                float arnold:lid_upper = 51
+            }
+
+            over "lids"
+            {
+                float arnold:lid_lower = 15
+                float arnold:lid_slant = 5
+                float arnold:lid_upper = 51
+            }
+
+            over "eye_l"
+            {
+                matrix4d xformOp:transform = ( (1.0595868335534804, -0, 0.14891521802727004, 0), (0.023295472468445332, 1.0568265244367974, -0.16575589947061084, 0), (-0.14708182458271746, 0.16738487759304704, 1.0465415613488933, 0), (7.45, -1.45, 9.55, 1) )
+                uniform token[] xformOpOrder = ["xformOp:transform"]
+            }
+
+            over "eye_r"
+            {
+                matrix4d xformOp:transform = ( (1.067393533778012, -0, 0.0746394269062141, 0), (0.011676178818983016, 1.0568265244367974, -0.16697713644396492, 0), (-0.07372049170397066, 0.16738487759304704, 1.0542521481391847, 0), (-7.45, -1.45, 9.55, 1) )
+                uniform token[] xformOpOrder = ["xformOp:transform"]
+            }
+        }
+
+        over "neck"
+        {
+            over "sleeve"
+            {
+                float[] arnold:size = [0.36852202, 5.5883694, -0.17962812, 0.13750082, 0.97836924, -0.15455478, 2.015, 0.186]
+            }
+
+            over "spine"
+            {
+                float[] arnold:size = [0.36852202, 5.5883694, -0.17962812, 0.13750082, 0.97836924, -0.15455478, 2.015, 0.186]
+            }
+
+            over "muscles"
+            {
+                int[] arnold:counts = [4, 4, 4, 4, 4, 4, 4, 4]
+                vector3f[] arnold:points = [(0.48639065, 50.6, 1.1742508), (0.48639065, 52.45836, 1.1742508), (0.64866567, 54.390453, 1.1760505), (0.9041916, 56.208614, 0.88883215), (1.1742508, 50.6, 0.48639065), (1.1742508, 52.393364, 0.48639065), (1.2689456, 54.26264, 0.49827847), (1.5155344, 56.017212, 0.2211057), (1.1742508, 50.6, -0.48639065), (1.1742508, 52.34636, -0.48639065), (1.2248348, 54.1714, -0.42268348), (1.4649607, 55.879982, -0.6925917), (0.48639065, 50.6, -1.1742508), (0.48639065, 52.34488, -1.1742508), (0.54217327, 54.170174, -1.0473489), (0.78209573, 55.877308, -1.3170284), (-0.48639065, 50.6, -1.1742508), (-0.48639065, 52.389736, -1.1742508), (-0.37913764, 54.259735, -1.0098056), (-0.13304733, 56.01076, -1.286418), (-1.1742508, 50.6, -0.48639065), (-1.1742508, 52.454662, -0.48639065), (-0.99940765, 54.38762, -0.33204472), (-0.74439013, 56.20216, -0.6186915), (-1.1742508, 50.6, 0.48639065), (-1.1742508, 52.50167, 0.48639065), (-0.95529795, 54.478855, 0.58891845), (-0.6938164, 56.33939, 0.29500586), (-0.48639065, 50.6, 1.1742508), (-0.48639065, 52.503223, 1.1742508), (-0.27264637, 54.480007, 1.213595), (-0.010951488, 56.342064, 0.91944265)]
+            }
+        }
+
+        over "arm_l"
+        {
+            over "top"
+            {
+                matrix4d xformOp:transform = ( (0.9101936096532381, 0.2968022640173602, 0.2888875369768971, 0), (0.3641274544967858, -0.9058051767120934, -0.21662912713498297, 0), (0.19737981109551217, 0.302366330658264, -0.9325319363196938, 0), (9, 44, 0, 1) )
+                uniform token[] xformOpOrder = ["xformOp:transform"]
+            }
+
+            over "low"
+            {
+                matrix4d xformOp:transform = ( (0.9101936096532381, 0.29680226401736026, 0.2888875369768971, 0), (0.06417533571487624, -0.7901253934143646, 0.6095764012555593, 0), (0.40918103479058254, -0.536293090348892, -0.7382144688447548, 0), (12.932576508565287, 34.21730409150939, -2.3395945730578163, 1) )
+                uniform token[] xformOpOrder = ["xformOp:transform"]
+            }
+        }
+
+        over "hand_l"
+        {
+            matrix4d xformOp:transform = ( (0.23080097701885413, -0.3396305957179695, -0.4645233766554699, 0), (0.03978870814322327, -0.489877743916906, 0.3779373687784468, 0), (-0.5740625120241138, -0.17050177262169286, -0.16056580526819772, 0), (13.6, 26, 4, 1) )
+            uniform token[] xformOpOrder = ["xformOp:transform"]
+
+            over "flesh"
+            {
+                float[] arnold:fingers = [14, 20, 12, 7, 12, 22, 13, 0, 16, 26, 15, -7, 12, 18, 48, 32]
+            }
+
+            over "nails"
+            {
+                float[] arnold:fingers = [14, 20, 12, 7, 12, 22, 13, 0, 16, 26, 15, -7, 12, 18, 48, 32]
+            }
+        }
+
+        over "jumper"
+        {
+            vector3f[] arnold:arm_l = [(1.5, 44.2, 0), (5.2, 44.8, 0), (8.2, 43.2, 0), (10.887637, 39.304306, -1.1230054), (12.932576, 34.217304, -2.3395946), (13.212894, 30.766037, 0.32303515)]
+            vector3f[] arnold:arm_r = [(-1.5, 44.2, 0), (-5.2, 44.8, 0), (-8.2, 43.2, 0), (-10.994454, 39.40444, -1.3329916), (-13.155114, 34.425922, -2.7770658), (-13.257966, 31.307035, 0.27930185)]
+            int arnold:fibres = 4
+        }
+
+        over "arm_r"
+        {
+            over "top"
+            {
+                matrix4d xformOp:transform = ( (0.9064926197243004, -0.3103893067537361, -0.28623348622813166, 0), (-0.38473276752714863, -0.8864885336140697, -0.25713571778669264, 0), (-0.17393052629218358, 0.3432150317566405, -0.9230122501895696, 0), (-9, 44, 0, 1) )
+                uniform token[] xformOpOrder = ["xformOp:transform"]
+            }
+
+            over "low"
+            {
+                matrix4d xformOp:transform = ( (0.9064926197243004, -0.3103893067537361, -0.28623348622813166, 0), (-0.023546741414114825, -0.7140311381700046, 0.6997178607784887, 0), (-0.42156456368408357, -0.6275492108007011, -0.654572613748288, 0), (-13.155113889293206, 34.425923836968046, -2.777065752096281, 1) )
+                uniform token[] xformOpOrder = ["xformOp:transform"]
+            }
+        }
+
+        over "hand_r"
+        {
+            matrix4d xformOp:transform = ( (0.23813852954285267, 0.3966337972723623, 0.41276103450843615, 0), (-0.014598979676751191, -0.4426993056654029, 0.43382507368266304, 0), (0.5722559834021534, -0.1763489598060525, -0.16069889183114358, 0), (-13.4, 27, 4.5, 1) )
+            uniform token[] xformOpOrder = ["xformOp:transform"]
+
+            over "flesh"
+            {
+                float[] arnold:fingers = [14, 20, 12, 7, 12, 22, 13, 0, 16, 26, 15, -7, 12, 18, 48, 32]
+            }
+
+            over "nails"
+            {
+                float[] arnold:fingers = [14, 20, 12, 7, 12, 22, 13, 0, 16, 26, 15, -7, 12, 18, 48, 32]
+            }
+        }
+    }
+
+    over "looks"
+    {
+        over "face"
+        {
+            over "light"
+            {
+                float inputs:param_blush = 0.8
+                float inputs:param_smile = 1.2
+            }
+        }
+    }
+
+    over "leg_l"
+    {
+        over "thigh"
+        {
+            matrix4d xformOp:transform = ( (0.9909018666455549, 0.06304224729594778, -0.11890822399746676, 0), (0.09383194710138014, -0.9569791973030995, 0.27456580565008265, 0), (-0.09648345133502925, -0.2832251595197569, -0.9541878497620316, 0), (4.3, 28.2, 0, 1) )
+            uniform token[] xformOpOrder = ["xformOp:transform"]
+        }
+
+        over "shin"
+        {
+            matrix4d xformOp:transform = ( (0.9909018666455549, 0.06304224729594778, -0.11890822399746676, 0), (0.030870346384361945, -0.9664170291119947, -0.25511790912528215, 0), (-0.13099813888931658, 0.24912607430420203, -0.9595705741160017, 0), (5.2946186392746295, 18.056020508587142, 2.9103975398908766, 1) )
+            uniform token[] xformOpOrder = ["xformOp:transform"]
+        }
+    }
+
+    over "foot_l"
+    {
+        matrix4d xformOp:transform = ( (0.5938522968371138, 0, -0.17815568905113413, 0), (0, 0.62, 0, 0), (0.17815568905113413, 0, 0.5938522968371138, 0), (5.8, 0, 0.8, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    over "leg_r"
+    {
+        over "thigh"
+        {
+            matrix4d xformOp:transform = ( (0.9905245876804025, -0.06879418720979841, 0.1188629505216485, 0), (-0.09536852452869544, -0.9673361672303749, 0.23487354916479616, 0), (0.09882249607143237, -0.2439838096558694, -0.9647310583245573, 0), (-4.3, 28.2, 0, 1) )
+            uniform token[] xformOpOrder = ["xformOp:transform"]
+        }
+
+        over "shin"
+        {
+            matrix4d xformOp:transform = ( (0.9905245876804025, -0.06879418720979842, 0.1188629505216485, 0), (-0.03142270300958106, -0.9560600591847194, -0.2914820354109027, 0), (0.13369238922294835, 0.28498512774854456, -0.9491626952351244, 0), (-5.3109063600041715, 17.946236627358026, 2.4896596211468394, 1) )
+            uniform token[] xformOpOrder = ["xformOp:transform"]
+        }
+    }
+
+    over "foot_r"
+    {
+        matrix4d xformOp:transform = ( (0.6000499542087286, -0, 0.15601298809426944, 0), (0, 0.62, 0, 0), (-0.15601298809426944, 0, 0.6000499542087286, 0), (-5.8, 0, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+}
+
+def "Render"
+{
+    def RenderSettings "settings"
+    {
+        float arnold:global:AA_adaptive_threshold = 0.03
+        float arnold:global:AA_sample_clamp = 30
+        int arnold:global:AA_samples = 3
+        int arnold:global:AA_samples_max = 8
+        bool arnold:global:abort_on_error = 0
+        bool arnold:global:enable_adaptive_sampling = 1
+        int arnold:global:GI_diffuse_depth = 3
+        int arnold:global:GI_diffuse_samples = 1
+        int arnold:global:GI_specular_depth = 3
+        int arnold:global:GI_specular_samples = 1
+        int arnold:global:GI_sss_samples = 1
+        int arnold:global:GI_total_depth = 16
+        int arnold:global:GI_transmission_depth = 12
+        int arnold:global:GI_transmission_samples = 1
+        int arnold:global:GI_volume_depth = 4
+        int arnold:global:GI_volume_samples = 1
+        custom string arnold:global:imager = "/Render/imagers"
+        float arnold:global:indirect_sample_clamp = 6
+        int arnold:global:light_samples = 0
+        float arnold:global:low_light_threshold = 0.001
+        bool arnold:global:texture_auto_generate_tx = 0
+        rel camera = </camera>
+        rel products = </Render/product>
+        uniform int2 resolution = (1200, 1500)
+    }
+
+    def RenderProduct "product"
+    {
+        rel orderedVars = [
+            </Render/vars/RGBA>,
+            </Render/vars/RGBA_window>,
+            </Render/vars/RGBA_sun>,
+            </Render/vars/RGBA_strip>,
+            </Render/vars/RGBA_top>,
+            </Render/vars/N>,
+            </Render/vars/albedo>,
+            </Render/vars/paper>,
+        ]
+        token productName = "small.exr"
+        uniform token productType = "arnold"
+    }
+
+    def "vars"
+    {
+        def RenderVar "RGBA"
+        {
+            string arnold:filter = "gaussian_filter"
+            float arnold:width = 2
+            uniform token dataType = "color4h"
+            string driver:parameters:aov:name = "RGBA"
+            uniform string sourceName = "RGBA"
+            uniform token sourceType = "raw"
+        }
+
+        def RenderVar "RGBA_window"
+        {
+            string arnold:filter = "gaussian_filter"
+            float arnold:width = 2
+            uniform token dataType = "color4h"
+            string driver:parameters:aov:name = "RGBA_window"
+            uniform string sourceName = "RGBA_window"
+            uniform token sourceType = "raw"
+        }
+
+        def RenderVar "RGBA_sun"
+        {
+            string arnold:filter = "gaussian_filter"
+            float arnold:width = 2
+            uniform token dataType = "color4h"
+            string driver:parameters:aov:name = "RGBA_sun"
+            uniform string sourceName = "RGBA_sun"
+            uniform token sourceType = "raw"
+        }
+
+        def RenderVar "RGBA_strip"
+        {
+            string arnold:filter = "gaussian_filter"
+            float arnold:width = 2
+            uniform token dataType = "color4h"
+            string driver:parameters:aov:name = "RGBA_strip"
+            uniform string sourceName = "RGBA_strip"
+            uniform token sourceType = "raw"
+        }
+
+        def RenderVar "RGBA_top"
+        {
+            string arnold:filter = "gaussian_filter"
+            float arnold:width = 2
+            uniform token dataType = "color4h"
+            string driver:parameters:aov:name = "RGBA_top"
+            uniform string sourceName = "RGBA_top"
+            uniform token sourceType = "raw"
+        }
+
+        def RenderVar "N"
+        {
+            string arnold:filter = "gaussian_filter"
+            float arnold:width = 2
+            uniform token dataType = "normal3h"
+            string driver:parameters:aov:name = "N"
+            uniform string sourceName = "N"
+            uniform token sourceType = "raw"
+        }
+
+        def RenderVar "albedo"
+        {
+            string arnold:filter = "gaussian_filter"
+            float arnold:width = 2
+            uniform token dataType = "color3h"
+            string driver:parameters:aov:name = "albedo"
+            uniform string sourceName = "albedo"
+            uniform token sourceType = "raw"
+        }
+
+        def RenderVar "paper"
+        {
+            string arnold:filter = "gaussian_filter"
+            float arnold:width = 2
+            uniform token dataType = "float"
+            string driver:parameters:aov:name = "paper"
+            uniform string sourceName = "paper"
+            uniform token sourceType = "raw"
+        }
+    }
+
+    def ArnoldNodeGraph "imagers"
+    {
+        custom token outputs:input
+        prepend token outputs:input.connect = </Render/imagers/imager_denoiser_oidn.outputs:out>
+
+        def Shader "imager_denoiser_oidn"
+        {
+            uniform token info:id = "arnold:imager_denoiser_oidn"
+            string inputs:output_suffix = "_dn"
+            token outputs:out
+        }
+    }
+}
+
+def Camera "camera"
+{
+    float2 clippingRange = (0.1, 100000)
+    float focalLength = 144.96088
+    float focusDistance = 408
+    float fStop = 8
+    float horizontalAperture = 24
+    float verticalAperture = 30
+    matrix4d xformOp:transform = ( (0.9702957262759965, -0, 0.24192189559966773, 0), (0.021084882497910455, 0.9961946980917453, -0.08456684470846289, 0), (-0.24100130974869374, 0.08715574274765817, 0.9666034580972271, 0), (-101.22055009445138, 71.60541195401643, 405.97345240083547, 1) )
+    uniform token[] xformOpOrder = ["xformOp:transform"]
+}
+

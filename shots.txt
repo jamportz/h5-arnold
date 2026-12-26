@@ -1,0 +1,25 @@
+portrait bash farm/render.sh portrait
+eye bash farm/render.sh eye
+home bash farm/render.sh home
+garden bash farm/render.sh garden
+care bash farm/render.sh care
+work bash farm/render.sh work
+small bash farm/render.sh small
+night bash farm/render.sh night
+lineup bash farm/render.sh lineup
+knit SCENES=first_design bash farm/render.sh knit
+flower SCENES=first_design bash farm/render.sh flower
+under SCENES=first_design bash farm/render.sh under
+drawings bash farm/many.sh draw_front draw_side draw_dressed draw_small
+drink bash farm/render.sh drink
+apart bash farm/render.sh apart
+apart_head bash farm/render.sh apart_head
+apart_eye bash farm/render.sh apart_eye
+lenses bash farm/render.sh lenses
+hands bash farm/render.sh hands
+pair bash farm/render.sh pair
+factory_wide bash farm/render.sh factory_wide
+him bash farm/render.sh him
+dive bash farm/views.sh dive
+lenses_off_near bash farm/views.sh lenses_off_near
+drink_off_near bash farm/views.sh drink_off_near

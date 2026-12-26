@@ -1,0 +1,38 @@
+specificationVersion: jobtemplate-2023-09
+name: "{{Param.Name}}"
+description: Builds the H5 plug-in against Arnold on the farm's machine and renders lines of shots.txt.
+parameterDefinitions:
+- { name: CondaPackages, type: STRING, default: "maya-mtoa=2027 gxx=13" }
+- { name: CondaChannels, type: STRING, default: "deadline-cloud conda-forge" }
+- { name: Name, type: STRING }
+- { name: Bucket, type: STRING }
+- { name: Code, type: STRING }
+- { name: Shots, type: STRING, default: "1" }
+steps:
+- name: Render
+  parameterSpace:
+    taskParameterDefinitions:
+    - { name: Shot, type: INT, range: "{{Param.Shots}}" }
+  hostRequirements:
+    attributes:
+    - { name: attr.worker.os.family, anyOf: [linux] }
+    amounts:
+    - { name: amount.worker.vcpu, min: @MIN@, max: @MAX@ }
+  script:
+    actions:
+      onRun:
+        command: bash
+        args: [ "{{Task.File.Run}}" ]
+        timeout: 7200
+    embeddedFiles:
+    - name: Run
+      type: TEXT
+      data: |
+        set -eo pipefail
+        W=/var/tmp/h5; mkdir -p $W; cd $W
+        H=$(echo "{{Param.Code}}" | md5sum | cut -c1-12)
+        if [ ! -d code_$H ]; then
+          mkdir -p t_$H; aws s3 cp --only-show-errors "s3://{{Param.Bucket}}/{{Param.Code}}" t_$H.tgz; tar xzf t_$H.tgz -C t_$H; rm t_$H.tgz; mv t_$H code_$H
+        fi
+        cd code_$H
+        exec bash farm/task.sh "{{Param.Bucket}}" "{{Param.Name}}" "{{Task.Param.Shot}}"

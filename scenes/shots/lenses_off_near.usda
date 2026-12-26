@@ -1,0 +1,1759 @@
+#usda 1.0
+(
+    metersPerUnit = 0.01
+    renderSettingsPrimPath = "/Render/settings"
+    upAxis = "Y"
+)
+
+def "Render"
+{
+    def RenderSettings "settings"
+    {
+        float arnold:global:AA_adaptive_threshold = 0.03
+        float arnold:global:AA_sample_clamp = 30
+        int arnold:global:AA_samples = 3
+        int arnold:global:AA_samples_max = 6
+        bool arnold:global:abort_on_error = 0
+        bool arnold:global:dielectric_priorities = 0
+        bool arnold:global:enable_adaptive_sampling = 1
+        int arnold:global:GI_diffuse_depth = 3
+        int arnold:global:GI_diffuse_samples = 1
+        int arnold:global:GI_specular_depth = 5
+        int arnold:global:GI_specular_samples = 1
+        int arnold:global:GI_sss_samples = 1
+        int arnold:global:GI_total_depth = 32
+        int arnold:global:GI_transmission_depth = 28
+        int arnold:global:GI_transmission_samples = 1
+        int arnold:global:GI_volume_depth = 4
+        int arnold:global:GI_volume_samples = 1
+        custom string arnold:global:imager = "/Render/imagers"
+        float arnold:global:indirect_sample_clamp = 6
+        int arnold:global:light_samples = 0
+        float arnold:global:low_light_threshold = 0.001
+        bool arnold:global:texture_auto_generate_tx = 0
+        rel camera = </camera>
+        rel products = </Render/product>
+        uniform int2 resolution = (1200, 675)
+    }
+
+    def RenderProduct "product"
+    {
+        rel orderedVars = </Render/vars/RGBA>
+        token productName = "lenses_off_near.exr"
+        uniform token productType = "arnold"
+    }
+
+    def "vars"
+    {
+        def RenderVar "RGBA"
+        {
+            string arnold:filter = "gaussian_filter"
+            float arnold:width = 2
+            uniform token dataType = "color4h"
+            string driver:parameters:aov:name = "RGBA"
+            uniform string sourceName = "RGBA"
+            uniform token sourceType = "raw"
+        }
+    }
+
+    def ArnoldNodeGraph "imagers"
+    {
+        custom token outputs:input
+        prepend token outputs:input.connect = </Render/imagers/imager_denoiser_oidn.outputs:out>
+
+        def Shader "imager_denoiser_oidn"
+        {
+            uniform token info:id = "arnold:imager_denoiser_oidn"
+            string inputs:output_suffix = "_dn"
+            token outputs:out
+        }
+    }
+}
+
+def "x"
+{
+    def Scope "looks"
+    {
+        def Material "face"
+        {
+            token outputs:arnold:surface.connect = </x/looks/face/surface.outputs:out>
+
+            def Shader "light"
+            {
+                uniform token info:id = "arnold:osl"
+                string inputs:code = """// The smile and the blush: light under the skin of his face, in the head's own centimetres.
+shader h5_face(float smile = 1 [[ string help = \"-1 sad to 1 glad\" ]], float blush = 0.5, float width = 0.17, color warm = color(1, 0.44, 0.105), color rose = color(1, 0.20, 0.12), float level = 1, output color out = 0)
+{
+    point p = transform(\"object\", P); out = 0;
+    if (p[2] > 0) {
+        float half_w = 2.35, u = p[0] / half_w, s = 1.28 * smile, y = p[1] + 6.45 - s * (u * u - 0.5), k = 2 * s * u / half_w;
+        float d = abs(y) / sqrt(1 + k * k), over = max(abs(p[0]) - half_w, 0); d = sqrt(d * d + over * over) / width;
+        float line = 1 - smoothstep(0.72, 1.25, d), halo = 0.11 * exp(-0.55 * d) + 0.020 * exp(-0.13 * d);
+        float cx = (abs(p[0]) - 11.75) / 1.95, cy = (p[1] + 5.55) / 1.25;
+        out = level * (warm * (line + halo) + rose * blush * 0.40 * exp(-(cx * cx + cy * cy)));
+    }
+}"""
+                float inputs:param_blush = 0.5
+                float inputs:param_level = 1
+                float inputs:param_smile = 1
+                token outputs:out
+            }
+
+            def Shader "surface"
+            {
+                uniform token info:id = "arnold:openpbr_surface"
+                color3f inputs:base_color = (0.895, 0.89, 0.875)
+                float inputs:base_diffuse_roughness = 0
+                float inputs:coat_darkening = 0.35
+                float inputs:coat_ior = 1.5
+                float inputs:coat_roughness = 0.055
+                float inputs:coat_weight = 1
+                color3f inputs:emission_color.connect = </x/looks/face/light.outputs:out>
+                float inputs:emission_luminance = 5000
+                float inputs:specular_ior = 1.5
+                float inputs:specular_roughness = 0.3
+                color3f inputs:subsurface_color = (0.895, 0.89, 0.875)
+                float inputs:subsurface_radius = 0.42
+                color3f inputs:subsurface_radius_scale = (1, 0.8, 0.62)
+                float inputs:subsurface_weight = 0.8
+                token outputs:out
+            }
+        }
+
+        def Material "white"
+        {
+            token outputs:arnold:surface.connect = </x/looks/white/surface.outputs:out>
+
+            def Shader "surface"
+            {
+                uniform token info:id = "arnold:openpbr_surface"
+                color3f inputs:base_color = (0.895, 0.89, 0.875)
+                float inputs:base_diffuse_roughness = 0
+                float inputs:coat_darkening = 0.35
+                float inputs:coat_ior = 1.5
+                float inputs:coat_roughness = 0.055
+                float inputs:coat_weight = 1
+                float inputs:specular_ior = 1.5
+                float inputs:specular_roughness = 0.3
+                color3f inputs:subsurface_color = (0.895, 0.89, 0.875)
+                float inputs:subsurface_radius = 0.42
+                color3f inputs:subsurface_radius_scale = (1, 0.8, 0.62)
+                float inputs:subsurface_weight = 0.8
+                token outputs:out
+            }
+        }
+
+        def Material "lid"
+        {
+            token outputs:arnold:surface.connect = </x/looks/lid/surface.outputs:out>
+
+            def Shader "surface"
+            {
+                uniform token info:id = "arnold:openpbr_surface"
+                color3f inputs:base_color = (0.8, 0.795, 0.78)
+                float inputs:base_diffuse_roughness = 0
+                float inputs:coat_darkening = 0.35
+                float inputs:coat_ior = 1.5
+                float inputs:coat_roughness = 0.13
+                float inputs:coat_weight = 0.55
+                float inputs:specular_ior = 1.5
+                float inputs:specular_roughness = 0.36
+                color3f inputs:subsurface_color = (0.8, 0.795, 0.78)
+                float inputs:subsurface_radius = 0.25
+                color3f inputs:subsurface_radius_scale = (1, 0.8, 0.62)
+                float inputs:subsurface_weight = 0.8
+                token outputs:out
+            }
+        }
+
+        def Material "eyewhite"
+        {
+            token outputs:arnold:surface.connect = </x/looks/eyewhite/surface.outputs:out>
+
+            def Shader "surface"
+            {
+                uniform token info:id = "arnold:openpbr_surface"
+                color3f inputs:base_color = (0.8, 0.8, 0.8)
+                float inputs:base_diffuse_roughness = 0
+                float inputs:coat_darkening = 0.35
+                float inputs:coat_ior = 1.5
+                float inputs:coat_roughness = 0.02
+                float inputs:coat_weight = 1
+                float inputs:specular_ior = 1.5
+                float inputs:specular_roughness = 0.3
+                color3f inputs:subsurface_color = (0.8, 0.8, 0.8)
+                float inputs:subsurface_radius = 0.3
+                color3f inputs:subsurface_radius_scale = (1, 0.8, 0.62)
+                float inputs:subsurface_weight = 0.8
+                token outputs:out
+            }
+        }
+
+        def Material "dark"
+        {
+            token outputs:arnold:surface.connect = </x/looks/dark/surface.outputs:out>
+
+            def Shader "surface"
+            {
+                uniform token info:id = "arnold:openpbr_surface"
+                color3f inputs:base_color = (0.018, 0.018, 0.019)
+                float inputs:specular_roughness = 0.42
+                token outputs:out
+            }
+        }
+
+        def Material "black"
+        {
+            token outputs:arnold:surface.connect = </x/looks/black/surface.outputs:out>
+
+            def Shader "surface"
+            {
+                uniform token info:id = "arnold:openpbr_surface"
+                color3f inputs:base_color = (0.006, 0.006, 0.007)
+                float inputs:specular_roughness = 0.5
+                float inputs:specular_weight = 0.35
+                token outputs:out
+            }
+        }
+
+        def Material "graphite"
+        {
+            token outputs:arnold:surface.connect = </x/looks/graphite/surface.outputs:out>
+
+            def Shader "surface"
+            {
+                uniform token info:id = "arnold:openpbr_surface"
+                color3f inputs:base_color = (0.04, 0.04, 0.043)
+                float inputs:specular_roughness = 0.36
+                token outputs:out
+            }
+        }
+
+        def Material "chrome"
+        {
+            token outputs:arnold:surface.connect = </x/looks/chrome/surface.outputs:out>
+
+            def Shader "surface"
+            {
+                uniform token info:id = "arnold:openpbr_surface"
+                color3f inputs:base_color = (0.94, 0.94, 0.95)
+                float inputs:base_metalness = 1
+                float inputs:specular_roughness = 0.045
+                token outputs:out
+            }
+        }
+
+        def Material "copper"
+        {
+            token outputs:arnold:surface.connect = </x/looks/copper/surface.outputs:out>
+
+            def Shader "surface"
+            {
+                uniform token info:id = "arnold:openpbr_surface"
+                color3f inputs:base_color = (0.94, 0.56, 0.385)
+                float inputs:base_metalness = 1
+                float inputs:specular_roughness = 0.2
+                token outputs:out
+            }
+        }
+
+        def Material "anodised"
+        {
+            token outputs:arnold:surface.connect = </x/looks/anodised/surface.outputs:out>
+
+            def Shader "surface"
+            {
+                uniform token info:id = "arnold:openpbr_surface"
+                color3f inputs:base_color = (0.95, 0.3, 0.045)
+                float inputs:base_metalness = 1
+                float inputs:specular_roughness = 0.26
+                token outputs:out
+            }
+        }
+
+        def Material "crystal"
+        {
+            token outputs:arnold:surface.connect = </x/looks/crystal/surface.outputs:out>
+
+            def Shader "surface"
+            {
+                uniform token info:id = "arnold:openpbr_surface"
+                float inputs:base_weight = 0
+                float inputs:specular_ior = 1.53
+                float inputs:specular_roughness = 0
+                float inputs:transmission_shadow_density = 0
+                float inputs:transmission_weight = 1
+                token outputs:out
+            }
+        }
+
+        def Material "lens"
+        {
+            token outputs:arnold:surface.connect = </x/looks/lens/surface.outputs:out>
+
+            def Shader "surface"
+            {
+                uniform token info:id = "arnold:openpbr_surface"
+                color3f inputs:base_color = (0.003, 0.0025, 0.004)
+                float inputs:specular_ior = 1.85
+                float inputs:specular_roughness = 0
+                float inputs:thin_film_ior = 1.38
+                float inputs:thin_film_thickness = 0.315
+                float inputs:thin_film_weight = 1
+                token outputs:out
+            }
+        }
+
+        def Material "halo"
+        {
+            token outputs:arnold:surface.connect = </x/looks/halo/surface.outputs:out>
+
+            def Shader "surface"
+            {
+                uniform token info:id = "arnold:openpbr_surface"
+                color3f inputs:base_color = (0.7, 0.69, 0.68)
+                color3f inputs:emission_color = (1, 0.9, 0.8)
+                float inputs:emission_luminance = 3800
+                token outputs:out
+            }
+        }
+
+        def Material "earglow"
+        {
+            token outputs:arnold:surface.connect = </x/looks/earglow/surface.outputs:out>
+
+            def Shader "surface"
+            {
+                uniform token info:id = "arnold:openpbr_surface"
+                color3f inputs:base_color = (0.7, 0.7, 0.7)
+                color3f inputs:emission_color = (1, 0.7, 0.4)
+                float inputs:emission_luminance = 3000
+                token outputs:out
+            }
+        }
+
+        def Material "earcloth"
+        {
+            token outputs:arnold:surface.connect = </x/looks/earcloth/surface.outputs:out>
+
+            def Shader "weave"
+            {
+                uniform token info:id = "arnold:osl"
+                string inputs:code = """// Cloth seen from farther off than its threads: a plain weave, in the part's own centimetres
+shader h5_weave(color shade = color(0.4), float pitch = 0.09, float depth = 0.30, output color out = 0)
+{
+    point p = transform(\"object\", P); normal n = transform(\"object\", N); n = normalize(n); float ax = abs(n[0]), ay = abs(n[1]), az = abs(n[2]); float s, w; if (ax > ay && ax > az) { s = p[2]; w = p[1]; } else if (ay > az) { s = p[0]; w = p[2]; } else { s = p[0]; w = p[1]; }
+    s /= pitch; w /= pitch; float a = 0.5 + 0.5 * cos(M_2PI * s) * cos(M_2PI * w), t = noise(\"cell\", floor(s * 2), 3) * 0.6 + noise(\"cell\", floor(w * 2), 7) * 0.4; out = shade * (1 - depth * a) * (0.88 + 0.24 * t);
+}"""
+                float inputs:param_depth = 0.3
+                float inputs:param_pitch = 0.09
+                color3f inputs:param_shade = (0.52, 0.505, 0.475)
+                token outputs:out
+            }
+
+            def Shader "surface"
+            {
+                uniform token info:id = "arnold:openpbr_surface"
+                color3f inputs:base_color.connect = </x/looks/earcloth/weave.outputs:out>
+                float inputs:base_diffuse_roughness = 0.6
+                color3f inputs:fuzz_color = (0.73, 0.71125, 0.67375)
+                float inputs:fuzz_roughness = 0.55
+                float inputs:fuzz_weight = 0.35
+                float inputs:specular_roughness = 0.6
+                float inputs:specular_weight = 0.45
+                token outputs:out
+            }
+        }
+
+        def Material "orange"
+        {
+            token outputs:arnold:surface.connect = </x/looks/orange/surface.outputs:out>
+
+            def Shader "surface"
+            {
+                uniform token info:id = "arnold:openpbr_surface"
+                color3f inputs:base_color = (0.86, 0.235, 0.022)
+                color3f inputs:fuzz_color = (1, 0.62, 0.35)
+                float inputs:fuzz_weight = 0.25
+                float inputs:specular_roughness = 0.55
+                float inputs:specular_weight = 0.6
+                token outputs:out
+            }
+        }
+
+        def Material "clear"
+        {
+            token outputs:arnold:surface.connect = </x/looks/clear/surface.outputs:out>
+
+            def Shader "surface"
+            {
+                uniform token info:id = "arnold:openpbr_surface"
+                float inputs:base_weight = 0
+                float inputs:specular_ior = 1.41
+                float inputs:specular_roughness = 0.05
+                color3f inputs:transmission_color = (0.985, 0.965, 0.945)
+                float inputs:transmission_depth = 2
+                float inputs:transmission_shadow_density = 0.15
+                float inputs:transmission_weight = 1
+                token outputs:out
+            }
+        }
+
+        def Material "ceramic"
+        {
+            token outputs:arnold:surface.connect = </x/looks/ceramic/surface.outputs:out>
+
+            def Shader "surface"
+            {
+                uniform token info:id = "arnold:openpbr_surface"
+                color3f inputs:base_color = (0.84, 0.83, 0.805)
+                float inputs:coat_roughness = 0.08
+                float inputs:coat_weight = 0.6
+                float inputs:specular_roughness = 0.26
+                token outputs:out
+            }
+        }
+
+        def Material "silicone"
+        {
+            token outputs:arnold:surface.connect = </x/looks/silicone/surface.outputs:out>
+
+            def Shader "surface"
+            {
+                uniform token info:id = "arnold:openpbr_surface"
+                color3f inputs:base_color = (0.88, 0.858, 0.83)
+                float inputs:specular_ior = 1.41
+                float inputs:specular_roughness = 0.36
+                color3f inputs:subsurface_color = (0.905, 0.878, 0.846)
+                float inputs:subsurface_radius = 0.95
+                color3f inputs:subsurface_radius_scale = (1, 0.72, 0.52)
+                float inputs:subsurface_weight = 1
+                token outputs:out
+            }
+        }
+
+        def Material "nail"
+        {
+            token outputs:arnold:surface.connect = </x/looks/nail/surface.outputs:out>
+
+            def Shader "surface"
+            {
+                uniform token info:id = "arnold:openpbr_surface"
+                color3f inputs:base_color = (0.9, 0.86, 0.82)
+                float inputs:coat_roughness = 0.05
+                float inputs:coat_weight = 0.5
+                float inputs:specular_roughness = 0.22
+                color3f inputs:subsurface_color = (0.93, 0.87, 0.82)
+                float inputs:subsurface_radius = 0.1
+                float inputs:subsurface_weight = 0.6
+                token outputs:out
+            }
+        }
+
+        def Material "sole"
+        {
+            token outputs:arnold:surface.connect = </x/looks/sole/surface.outputs:out>
+
+            def Shader "surface"
+            {
+                uniform token info:id = "arnold:openpbr_surface"
+                color3f inputs:base_color = (0.42, 0.405, 0.385)
+                float inputs:specular_roughness = 0.5
+                token outputs:out
+            }
+        }
+
+        def Material "muscle"
+        {
+            token outputs:arnold:surface.connect = </x/looks/muscle/surface.outputs:out>
+
+            def Shader "tint"
+            {
+                uniform token info:id = "arnold:user_data_float"
+                string inputs:attribute = "tint"
+                float inputs:default = 0.5
+                token outputs:out
+            }
+
+            def Shader "shade"
+            {
+                uniform token info:id = "arnold:osl"
+                string inputs:code = """// Wool: no two fibres quite the same shade
+shader h5_wool(float tint = 0.5, color shade = color(0.6), float vary = 0.22, output color out = 0) { out = shade * (1 + vary * (2 * tint - 1)); }"""
+                color3f inputs:param_shade = (0.9, 0.43, 0.245)
+                float inputs:param_tint.connect = </x/looks/muscle/tint.outputs:out>
+                float inputs:param_vary = 0.26
+                token outputs:out
+            }
+
+            def Shader "surface"
+            {
+                uniform token info:id = "arnold:openpbr_surface"
+                color3f inputs:base_color.connect = </x/looks/muscle/shade.outputs:out>
+                float inputs:base_metalness = 0.88
+                float inputs:specular_roughness = 0.27
+                token outputs:out
+            }
+        }
+
+        def Material "tendon"
+        {
+            token outputs:arnold:surface.connect = </x/looks/tendon/surface.outputs:out>
+
+            def Shader "surface"
+            {
+                uniform token info:id = "arnold:openpbr_surface"
+                color3f inputs:base_color = (0.86, 0.8, 0.7)
+                float inputs:coat_roughness = 0.08
+                float inputs:coat_weight = 0.4
+                float inputs:specular_roughness = 0.3
+                token outputs:out
+            }
+        }
+
+        def Material "wool"
+        {
+            token outputs:arnold:surface.connect = </x/looks/wool/surface.outputs:out>
+
+            def Shader "tint"
+            {
+                uniform token info:id = "arnold:user_data_float"
+                string inputs:attribute = "tint"
+                float inputs:default = 0.5
+                token outputs:out
+            }
+
+            def Shader "shade"
+            {
+                uniform token info:id = "arnold:osl"
+                string inputs:code = """// Wool: no two fibres quite the same shade
+shader h5_wool(float tint = 0.5, color shade = color(0.6), float vary = 0.22, output color out = 0) { out = shade * (1 + vary * (2 * tint - 1)); }"""
+                color3f inputs:param_shade = (0.87, 0.86, 0.84)
+                float inputs:param_tint.connect = </x/looks/wool/tint.outputs:out>
+                token outputs:out
+            }
+
+            def Shader "surface"
+            {
+                uniform token info:id = "arnold:openpbr_surface"
+                color3f inputs:base_color.connect = </x/looks/wool/shade.outputs:out>
+                float inputs:base_diffuse_roughness = 0.7
+                color3f inputs:fuzz_color = (1, 1, 1)
+                float inputs:fuzz_roughness = 0.6
+                float inputs:fuzz_weight = 0.35
+                float inputs:specular_roughness = 0.55
+                float inputs:specular_weight = 0.35
+                token outputs:out
+            }
+        }
+
+        def Material "light"
+        {
+            token outputs:arnold:surface.connect = </x/looks/light/surface.outputs:out>
+
+            def Shader "cord"
+            {
+                uniform token info:id = "arnold:osl"
+                string inputs:code = """// Yarn that carries light: a clear sheath round a bright core, so it is brightest down the middle and deeper in colour at its edges
+shader h5_cord(color light = color(1, 0.52, 0.17), float level = 1, output color out = 0)
+{
+    float f = clamp(abs(dot(normalize(N), normalize(I))), 0, 1); color core = mix(light, color(1, 0.93, 0.82), 0.40); out = level * mix(light * light * 0.22, core, pow(f, 2.6));
+}"""
+                float inputs:param_level = 1
+                color3f inputs:param_light = (1, 0.52, 0.17)
+                token outputs:out
+            }
+
+            def Shader "surface"
+            {
+                uniform token info:id = "arnold:openpbr_surface"
+                color3f inputs:base_color = (0.55, 0.5, 0.44)
+                float inputs:coat_roughness = 0.05
+                float inputs:coat_weight = 1
+                color3f inputs:emission_color.connect = </x/looks/light/cord.outputs:out>
+                float inputs:emission_luminance = 7800
+                float inputs:specular_roughness = 0.12
+                token outputs:out
+            }
+        }
+
+        def Material "ring"
+        {
+            token outputs:arnold:surface.connect = </x/looks/ring/surface.outputs:out>
+
+            def Shader "surface"
+            {
+                uniform token info:id = "arnold:openpbr_surface"
+                color3f inputs:base_color = (0.8, 0.75, 0.66)
+                color3f inputs:emission_color = (1, 0.56, 0.2)
+                float inputs:emission_luminance = 6400
+                token outputs:out
+            }
+        }
+
+        def Material "gold"
+        {
+            token outputs:arnold:surface.connect = </x/looks/gold/surface.outputs:out>
+
+            def Shader "surface"
+            {
+                uniform token info:id = "arnold:openpbr_surface"
+                color3f inputs:base_color = (1, 0.74, 0.32)
+                float inputs:base_metalness = 1
+                float inputs:specular_roughness = 0.17
+                token outputs:out
+            }
+        }
+
+        def Material "steel"
+        {
+            token outputs:arnold:surface.connect = </x/looks/steel/surface.outputs:out>
+
+            def Shader "surface"
+            {
+                uniform token info:id = "arnold:openpbr_surface"
+                color3f inputs:base_color = (0.8, 0.8, 0.81)
+                float inputs:base_metalness = 1
+                float inputs:specular_roughness = 0.24
+                token outputs:out
+            }
+        }
+
+        def Material "alu"
+        {
+            token outputs:arnold:surface.connect = </x/looks/alu/surface.outputs:out>
+
+            def Shader "surface"
+            {
+                uniform token info:id = "arnold:openpbr_surface"
+                color3f inputs:base_color = (0.86, 0.86, 0.865)
+                float inputs:base_metalness = 1
+                float inputs:specular_roughness = 0.4
+                token outputs:out
+            }
+        }
+
+        def Material "brass"
+        {
+            token outputs:arnold:surface.connect = </x/looks/brass/surface.outputs:out>
+
+            def Shader "surface"
+            {
+                uniform token info:id = "arnold:openpbr_surface"
+                color3f inputs:base_color = (0.92, 0.72, 0.38)
+                float inputs:base_metalness = 1
+                float inputs:specular_roughness = 0.26
+                token outputs:out
+            }
+        }
+
+        def Material "iron"
+        {
+            token outputs:arnold:surface.connect = </x/looks/iron/surface.outputs:out>
+
+            def Shader "surface"
+            {
+                uniform token info:id = "arnold:openpbr_surface"
+                color3f inputs:base_color = (0.23, 0.23, 0.24)
+                float inputs:base_metalness = 1
+                float inputs:specular_roughness = 0.4
+                token outputs:out
+            }
+        }
+
+        def Material "pull"
+        {
+            token outputs:arnold:surface.connect = </x/looks/pull/surface.outputs:out>
+
+            def Shader "surface"
+            {
+                uniform token info:id = "arnold:openpbr_surface"
+                color3f inputs:base_color = (0.95, 0.3, 0.045)
+                float inputs:base_metalness = 1
+                float inputs:specular_roughness = 0.28
+                token outputs:out
+            }
+        }
+
+        def Material "coil"
+        {
+            token outputs:arnold:surface.connect = </x/looks/coil/surface.outputs:out>
+
+            def Shader "surface"
+            {
+                uniform token info:id = "arnold:openpbr_surface"
+                color3f inputs:base_color = (0.95, 0.52, 0.34)
+                float inputs:base_metalness = 1
+                float inputs:specular_roughness = 0.24
+                token outputs:out
+            }
+        }
+
+        def Material "board"
+        {
+            token outputs:arnold:surface.connect = </x/looks/board/surface.outputs:out>
+
+            def Shader "surface"
+            {
+                uniform token info:id = "arnold:openpbr_surface"
+                color3f inputs:base_color = (0.01, 0.026, 0.022)
+                float inputs:coat_roughness = 0.1
+                float inputs:coat_weight = 0.5
+                float inputs:specular_roughness = 0.3
+                token outputs:out
+            }
+        }
+
+        def Material "die"
+        {
+            token outputs:arnold:surface.connect = </x/looks/die/surface.outputs:out>
+
+            def Shader "surface"
+            {
+                uniform token info:id = "arnold:openpbr_surface"
+                color3f inputs:base_color = (0.01, 0.01, 0.014)
+                float inputs:specular_ior = 1.9
+                float inputs:specular_roughness = 0.08
+                float inputs:thin_film_ior = 1.45
+                float inputs:thin_film_thickness = 0.42
+                float inputs:thin_film_weight = 0.8
+                token outputs:out
+            }
+        }
+
+        def Material "guide"
+        {
+            token outputs:arnold:surface.connect = </x/looks/guide/surface.outputs:out>
+
+            def Shader "surface"
+            {
+                uniform token info:id = "arnold:openpbr_surface"
+                color3f inputs:base_color = (0.6, 0.5, 0.4)
+                color3f inputs:emission_color = (1, 0.6, 0.24)
+                float inputs:emission_luminance = 1500
+                token outputs:out
+            }
+        }
+
+        def Material "lamp"
+        {
+            token outputs:arnold:surface.connect = </x/looks/lamp/surface.outputs:out>
+
+            def Shader "surface"
+            {
+                uniform token info:id = "arnold:openpbr_surface"
+                color3f inputs:base_color = (0.7, 0.72, 0.7)
+                color3f inputs:emission_color = (0.62, 1, 0.72)
+                float inputs:emission_luminance = 3200
+                token outputs:out
+            }
+        }
+
+        def Material "alu_pack"
+        {
+            token outputs:arnold:surface.connect = </x/looks/alu_pack/surface.outputs:out>
+
+            def Shader "words"
+            {
+                uniform token info:id = "arnold:osl"
+                string inputs:code = """// Small print: a picture of words laid on a part, in the part's own centimetres. Flat: at is its lower left corner, across and up its sides, on the faces that look
+// along face (and, turned about, on the ones that look the other way). On a ring: about z, from r0 to r1
+shader h5_print(string file = \"\", color ground = color(0.8), color ink = color(0.1), vector at = vector(0), vector across = vector(1, 0, 0), vector up = vector(0, 1, 0), vector face = vector(0, 0, 1), int ring = 0, float r0 = 2, float r1 = 2.5, float start = 0, output color out = 0)
+{
+    point p = transform(\"object\", P); vector n = normalize(transform(\"object\", N)); float a = -1, b = -1; int here = 0;
+    if (ring == 1) { float r = sqrt(p[0] * p[0] + p[1] * p[1]); a = 1 - mod(atan2(p[1], p[0]) / M_2PI + start, 1); b = (r - r0) / (r1 - r0); here = n[2] > 0.7; } else { float s = dot(n, face); vector d = p - at; a = dot(d, across) / dot(across, across); b = dot(d, up) / dot(up, up); if (s < 0) a = 1 - a; here = abs(s) > 0.9; }
+    float m = 0; if (here && a > 0 && a < 1 && b > 0 && b < 1) m = texture(file, a, 1 - b); out = mix(ground, ink, m);
+}"""
+                color3f inputs:param_across = (10.2, 0, 0)
+                color3f inputs:param_at = (-5.9, 1.5, 0)
+                string inputs:param_file = "pack.png"
+                color3f inputs:param_ground = (0.86, 0.86, 0.865)
+                color3f inputs:param_ink = (0.1, 0.1, 0.1)
+                color3f inputs:param_up = (0, 5.1, 0)
+                token outputs:out
+            }
+
+            def Shader "surface"
+            {
+                uniform token info:id = "arnold:openpbr_surface"
+                color3f inputs:base_color.connect = </x/looks/alu_pack/words.outputs:out>
+                float inputs:base_metalness = 1
+                float inputs:specular_roughness = 0.4
+                token outputs:out
+            }
+        }
+
+        def Material "steel_ring"
+        {
+            token outputs:arnold:surface.connect = </x/looks/steel_ring/surface.outputs:out>
+
+            def Shader "words"
+            {
+                uniform token info:id = "arnold:osl"
+                string inputs:code = """// Small print: a picture of words laid on a part, in the part's own centimetres. Flat: at is its lower left corner, across and up its sides, on the faces that look
+// along face (and, turned about, on the ones that look the other way). On a ring: about z, from r0 to r1
+shader h5_print(string file = \"\", color ground = color(0.8), color ink = color(0.1), vector at = vector(0), vector across = vector(1, 0, 0), vector up = vector(0, 1, 0), vector face = vector(0, 0, 1), int ring = 0, float r0 = 2, float r1 = 2.5, float start = 0, output color out = 0)
+{
+    point p = transform(\"object\", P); vector n = normalize(transform(\"object\", N)); float a = -1, b = -1; int here = 0;
+    if (ring == 1) { float r = sqrt(p[0] * p[0] + p[1] * p[1]); a = 1 - mod(atan2(p[1], p[0]) / M_2PI + start, 1); b = (r - r0) / (r1 - r0); here = n[2] > 0.7; } else { float s = dot(n, face); vector d = p - at; a = dot(d, across) / dot(across, across); b = dot(d, up) / dot(up, up); if (s < 0) a = 1 - a; here = abs(s) > 0.9; }
+    float m = 0; if (here && a > 0 && a < 1 && b > 0 && b < 1) m = texture(file, a, 1 - b); out = mix(ground, ink, m);
+}"""
+                string inputs:param_file = "lens.png"
+                color3f inputs:param_ground = (0.8, 0.8, 0.81)
+                color3f inputs:param_ink = (0.03, 0.03, 0.03)
+                float inputs:param_r0 = 2.4
+                float inputs:param_r1 = 2.88
+                int inputs:param_ring = 1
+                float inputs:param_start = 0.62
+                token outputs:out
+            }
+
+            def Shader "surface"
+            {
+                uniform token info:id = "arnold:openpbr_surface"
+                color3f inputs:base_color.connect = </x/looks/steel_ring/words.outputs:out>
+                float inputs:base_metalness = 1
+                float inputs:specular_roughness = 0.26
+                token outputs:out
+            }
+        }
+
+        def Material "glass"
+        {
+            token outputs:arnold:surface.connect = </x/looks/glass/surface.outputs:out>
+
+            def Shader "surface"
+            {
+                uniform token info:id = "arnold:openpbr_surface"
+                float inputs:base_weight = 0
+                int inputs:dielectric_priority = 4
+                float inputs:specular_ior = 1.5
+                float inputs:specular_roughness = 0
+                float inputs:transmission_shadow_density = 0
+                float inputs:transmission_weight = 1
+                token outputs:out
+            }
+        }
+
+        def Material "plate"
+        {
+            token outputs:arnold:surface.connect = </x/looks/plate/surface.outputs:out>
+
+            def Shader "surface"
+            {
+                uniform token info:id = "arnold:openpbr_surface"
+                float inputs:base_weight = 0
+                int inputs:dielectric_priority = 5
+                float inputs:specular_ior = 1.46
+                float inputs:specular_roughness = 0
+                float inputs:transmission_shadow_density = 0
+                float inputs:transmission_weight = 1
+                token outputs:out
+            }
+        }
+
+        def Material "coolant"
+        {
+            token outputs:arnold:surface.connect = </x/looks/coolant/surface.outputs:out>
+
+            def Shader "surface"
+            {
+                uniform token info:id = "arnold:openpbr_surface"
+                float inputs:base_weight = 0
+                int inputs:dielectric_priority = 1
+                float inputs:specular_ior = 1.27
+                float inputs:specular_roughness = 0
+                color3f inputs:transmission_color = (0.8, 0.93, 0.95)
+                float inputs:transmission_depth = 9
+                float inputs:transmission_shadow_density = 0
+                float inputs:transmission_weight = 1
+                token outputs:out
+            }
+        }
+
+        def Material "air"
+        {
+            token outputs:arnold:surface.connect = </x/looks/air/surface.outputs:out>
+
+            def Shader "surface"
+            {
+                uniform token info:id = "arnold:openpbr_surface"
+                float inputs:base_weight = 0
+                int inputs:dielectric_priority = 3
+                float inputs:specular_ior = 1
+                float inputs:specular_roughness = 0
+                float inputs:transmission_shadow_density = 0
+                float inputs:transmission_weight = 1
+                token outputs:out
+            }
+        }
+
+        def Material "crown"
+        {
+            token outputs:arnold:surface.connect = </x/looks/crown/surface.outputs:out>
+
+            def Shader "surface"
+            {
+                uniform token info:id = "arnold:openpbr_surface"
+                float inputs:base_weight = 0
+                int inputs:dielectric_priority = 6
+                float inputs:specular_ior = 1.52
+                float inputs:specular_roughness = 0
+                float inputs:thin_film_ior = 1.38
+                float inputs:thin_film_thickness = 0.42
+                float inputs:thin_film_weight = 0.55
+                float inputs:transmission_shadow_density = 0
+                float inputs:transmission_weight = 1
+                token outputs:out
+            }
+        }
+
+        def Material "flint"
+        {
+            token outputs:arnold:surface.connect = </x/looks/flint/surface.outputs:out>
+
+            def Shader "surface"
+            {
+                uniform token info:id = "arnold:openpbr_surface"
+                float inputs:base_weight = 0
+                int inputs:dielectric_priority = 5
+                float inputs:specular_ior = 1.74
+                float inputs:specular_roughness = 0
+                float inputs:thin_film_ior = 1.38
+                float inputs:thin_film_thickness = 0.5
+                float inputs:thin_film_weight = 0.55
+                color3f inputs:transmission_color = (0.985, 0.985, 0.955)
+                float inputs:transmission_depth = 2
+                float inputs:transmission_shadow_density = 0
+                float inputs:transmission_weight = 1
+                token outputs:out
+            }
+        }
+
+        def Material "dense"
+        {
+            token outputs:arnold:surface.connect = </x/looks/dense/surface.outputs:out>
+
+            def Shader "surface"
+            {
+                uniform token info:id = "arnold:openpbr_surface"
+                float inputs:base_weight = 0
+                int inputs:dielectric_priority = 7
+                float inputs:specular_ior = 1.85
+                float inputs:specular_roughness = 0
+                float inputs:thin_film_ior = 1.38
+                float inputs:thin_film_thickness = 0.36
+                float inputs:thin_film_weight = 0.55
+                float inputs:transmission_shadow_density = 0
+                float inputs:transmission_weight = 1
+                token outputs:out
+            }
+        }
+
+        def Material "window"
+        {
+            token outputs:arnold:surface.connect = </x/looks/window/surface.outputs:out>
+
+            def Shader "surface"
+            {
+                uniform token info:id = "arnold:openpbr_surface"
+                float inputs:base_weight = 0
+                int inputs:dielectric_priority = 6
+                float inputs:specular_ior = 1.47
+                float inputs:specular_roughness = 0
+                float inputs:thin_film_ior = 1.38
+                float inputs:thin_film_thickness = 0.45
+                float inputs:thin_film_weight = 0.55
+                float inputs:transmission_shadow_density = 0
+                float inputs:transmission_weight = 1
+                token outputs:out
+            }
+        }
+
+        def Material "water"
+        {
+            token outputs:arnold:surface.connect = </x/looks/water/surface.outputs:out>
+
+            def Shader "surface"
+            {
+                uniform token info:id = "arnold:openpbr_surface"
+                float inputs:base_weight = 0
+                int inputs:dielectric_priority = 1
+                float inputs:specular_ior = 1.333
+                float inputs:specular_roughness = 0
+                color3f inputs:transmission_color = (0.9, 0.97, 1)
+                float inputs:transmission_depth = 4
+                float inputs:transmission_shadow_density = 0
+                float inputs:transmission_weight = 1
+                token outputs:out
+            }
+        }
+
+        def Material "oil"
+        {
+            token outputs:arnold:surface.connect = </x/looks/oil/surface.outputs:out>
+
+            def Shader "surface"
+            {
+                uniform token info:id = "arnold:openpbr_surface"
+                float inputs:base_weight = 0
+                int inputs:dielectric_priority = 2
+                float inputs:specular_ior = 1.49
+                float inputs:specular_roughness = 0
+                color3f inputs:transmission_color = (1, 0.9, 0.62)
+                float inputs:transmission_depth = 1.6
+                float inputs:transmission_shadow_density = 0
+                float inputs:transmission_weight = 1
+                token outputs:out
+            }
+        }
+
+        def Material "bubble"
+        {
+            token outputs:arnold:surface.connect = </x/looks/bubble/surface.outputs:out>
+
+            def Shader "surface"
+            {
+                uniform token info:id = "arnold:openpbr_surface"
+                float inputs:base_weight = 0
+                int inputs:dielectric_priority = 3
+                float inputs:specular_ior = 1
+                float inputs:specular_roughness = 0
+                float inputs:transmission_shadow_density = 0
+                float inputs:transmission_weight = 1
+                token outputs:out
+            }
+        }
+
+        def Material "film"
+        {
+            token outputs:arnold:surface.connect = </x/looks/film/surface.outputs:out>
+
+            def Shader "surface"
+            {
+                uniform token info:id = "arnold:openpbr_surface"
+                color3f inputs:base_color = (0.02, 0.05, 0.04)
+                float inputs:specular_ior = 1.8
+                float inputs:specular_roughness = 0.1
+                float inputs:thin_film_ior = 1.6
+                float inputs:thin_film_thickness = 0.62
+                float inputs:thin_film_weight = 1
+                token outputs:out
+            }
+        }
+
+        def Material "blade"
+        {
+            token outputs:arnold:surface.connect = </x/looks/blade/surface.outputs:out>
+
+            def Shader "surface"
+            {
+                uniform token info:id = "arnold:openpbr_surface"
+                color3f inputs:base_color = (0.16, 0.17, 0.2)
+                float inputs:base_metalness = 1
+                float inputs:specular_roughness = 0.3
+                token outputs:out
+            }
+        }
+
+        def Material "paper"
+        {
+            token outputs:arnold:surface.connect = </x/looks/paper/surface.outputs:out>
+
+            def Shader "surface"
+            {
+                uniform token info:id = "arnold:openpbr_surface"
+                color3f inputs:base_color = (0.045, 0.055, 0.052)
+                float inputs:specular_roughness = 0.5
+                float inputs:specular_weight = 0.5
+                token outputs:out
+            }
+        }
+    }
+}
+
+def Xform "apart"
+{
+    def Xform "axis"
+    {
+        matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 0, 0, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+
+        def Xform "front"
+        {
+            matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 0, 34.6, 1) )
+            uniform token[] xformOpOrder = ["xformOp:transform"]
+
+            def ArnoldProceduralCustom "in_lens_1" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float arnold:cell = 0.016
+                uniform string arnold:node_entry = "h5_part"
+                string arnold:part = "in.lens"
+                float[] arnold:size = [0.22, 0.26, 1.45, 2.42, 0.04]
+                rel material:binding = </x/looks/crown>
+                matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 0, 0.3, 1) )
+                uniform token[] xformOpOrder = ["xformOp:transform"]
+            }
+
+            def ArnoldProceduralCustom "in_lens_2" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float arnold:cell = 0.016
+                uniform string arnold:node_entry = "h5_part"
+                string arnold:part = "in.lens"
+                float[] arnold:size = [-0.26, 0.04, 0.5, 2.42, 0.04]
+                rel material:binding = </x/looks/flint>
+                matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 0, -0.655, 1) )
+                uniform token[] xformOpOrder = ["xformOp:transform"]
+            }
+        }
+
+        def ArnoldProceduralCustom "in_liquid_s_1" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float arnold:cell = 0.018
+            uniform string arnold:node_entry = "h5_part"
+            string arnold:part = "in.liquid.s"
+            float[] arnold:size = [2.4]
+            rel material:binding = </x/looks/steel_ring>
+            matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 0, 30.2, 1) )
+            uniform token[] xformOpOrder = ["xformOp:transform"]
+        }
+
+        def Xform "liquid"
+        {
+            matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 0, 26.8, 1) )
+            uniform token[] xformOpOrder = ["xformOp:transform"]
+
+            def ArnoldProceduralCustom "in_liquid_w_1" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float arnold:cell = 0.018
+                uniform string arnold:node_entry = "h5_part"
+                string arnold:part = "in.liquid.w"
+                float[] arnold:size = [2.4]
+                rel material:binding = </x/looks/window>
+            }
+
+            def ArnoldProceduralCustom "in_liquid_a_2" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float arnold:cell = 0.018
+                uniform string arnold:node_entry = "h5_part"
+                string arnold:part = "in.liquid.a"
+                float[] arnold:size = [2.4]
+                rel material:binding = </x/looks/water>
+            }
+
+            def ArnoldProceduralCustom "in_liquid_o_3" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float arnold:cell = 0.014
+                uniform string arnold:node_entry = "h5_part"
+                string arnold:part = "in.liquid.o"
+                float[] arnold:size = [2.4]
+                rel material:binding = </x/looks/oil>
+            }
+
+            def ArnoldProceduralCustom "in_liquid_b_4" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float arnold:cell = 0.01
+                uniform string arnold:node_entry = "h5_part"
+                string arnold:part = "in.liquid.b"
+                float[] arnold:size = [2.4]
+                rel material:binding = </x/looks/bubble>
+            }
+
+            def ArnoldProceduralCustom "in_liquid_g_5" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float arnold:cell = 0.012
+                uniform string arnold:node_entry = "h5_part"
+                string arnold:part = "in.liquid.g"
+                float[] arnold:size = [2.4]
+                rel material:binding = </x/looks/gold>
+            }
+        }
+
+        def ArnoldProceduralCustom "in_liquid_s_2" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float arnold:cell = 0.018
+            uniform string arnold:node_entry = "h5_part"
+            string arnold:part = "in.liquid.s"
+            float[] arnold:size = [2.4]
+            rel material:binding = </x/looks/steel>
+            matrix4d xformOp:transform = ( (-1, 0, 0, 0), (0, 1, 0, 0), (0, 0, -1, 0), (0, 0, 23.4, 1) )
+            uniform token[] xformOpOrder = ["xformOp:transform"]
+        }
+
+        def Xform "iris"
+        {
+            matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 0, 20.2, 1) )
+            uniform token[] xformOpOrder = ["xformOp:transform"]
+
+            def ArnoldProceduralCustom "in_blades_1" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float arnold:cell = 0.008
+                uniform string arnold:node_entry = "h5_part"
+                string arnold:part = "in.blades"
+                float[] arnold:size = [2.45, 1.02, 14]
+                rel material:binding = </x/looks/blade>
+            }
+
+            def ArnoldProceduralCustom "in_iris_2" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float arnold:cell = 0.016
+                uniform string arnold:node_entry = "h5_part"
+                string arnold:part = "in.iris"
+                float[] arnold:size = [2.45]
+                rel material:binding = </x/looks/dark>
+            }
+        }
+
+        def Xform "rear"
+        {
+            matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 0, 16.2, 1) )
+            uniform token[] xformOpOrder = ["xformOp:transform"]
+
+            def ArnoldProceduralCustom "in_lens_1" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float arnold:cell = 0.015
+                uniform string arnold:node_entry = "h5_part"
+                string arnold:part = "in.lens"
+                float[] arnold:size = [0.3, 0.27, 1.12, 2.16, 0.04]
+                rel material:binding = </x/looks/crown>
+                matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 0, 0.86, 1) )
+                uniform token[] xformOpOrder = ["xformOp:transform"]
+            }
+
+            def ArnoldProceduralCustom "in_lens_2" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float arnold:cell = 0.015
+                uniform string arnold:node_entry = "h5_part"
+                string arnold:part = "in.lens"
+                float[] arnold:size = [-0.27, -0.29, 0.34, 2.16, 0.04]
+                rel material:binding = </x/looks/flint>
+                matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 0, 0.15, 1) )
+                uniform token[] xformOpOrder = ["xformOp:transform"]
+            }
+
+            def ArnoldProceduralCustom "in_lens_3" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float arnold:cell = 0.015
+                uniform string arnold:node_entry = "h5_part"
+                string arnold:part = "in.lens"
+                float[] arnold:size = [0.29, 0.08, 1, 2.16, 0.04]
+                rel material:binding = </x/looks/dense>
+                matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 0, -0.5, 1) )
+                uniform token[] xformOpOrder = ["xformOp:transform"]
+            }
+        }
+
+        def ArnoldProceduralCustom "in_mount_3" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float arnold:cell = 0.018
+            uniform string arnold:node_entry = "h5_part"
+            string arnold:part = "in.mount"
+            float[] arnold:size = [2.18, 2.65, 0.8]
+            rel material:binding = </x/looks/dark>
+            matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 0, 11.8, 1) )
+            uniform token[] xformOpOrder = ["xformOp:transform"]
+        }
+
+        def Xform "sensor"
+        {
+            matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 0, 8.4, 1) )
+            uniform token[] xformOpOrder = ["xformOp:transform"]
+
+            def ArnoldProceduralCustom "in_sensor_b_1" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float arnold:cell = 0.016
+                uniform string arnold:node_entry = "h5_part"
+                string arnold:part = "in.sensor.b"
+                rel material:binding = </x/looks/ceramic>
+            }
+
+            def ArnoldProceduralCustom "in_sensor_d_2" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float arnold:cell = 0.012
+                uniform string arnold:node_entry = "h5_part"
+                string arnold:part = "in.sensor.d"
+                rel material:binding = </x/looks/film>
+            }
+
+            def ArnoldProceduralCustom "in_sensor_g_3" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float arnold:cell = 0.006
+                uniform string arnold:node_entry = "h5_part"
+                string arnold:part = "in.sensor.g"
+                rel material:binding = </x/looks/gold>
+            }
+
+            def ArnoldProceduralCustom "wires" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                int[] arnold:counts = [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4]
+                int arnold:fibres = 1
+                string arnold:kind = "bundle"
+                uniform string arnold:node_entry = "h5_muscle"
+                vector3f[] arnold:points = [(1.18, -0.84, 0.13), (1.11, -0.84, 0.27), (0.98, -0.8148, 0.26), (0.85, -0.7812, 0.12), (1.18, -0.735, 0.13), (1.11, -0.735, 0.27), (0.98, -0.71295, 0.26), (0.85, -0.68355, 0.12), (1.18, -0.63, 0.13), (1.11, -0.63, 0.27), (0.98, -0.6111, 0.26), (0.85, -0.5859, 0.12), (1.18, -0.525, 0.13), (1.11, -0.525, 0.27), (0.98, -0.50925, 0.26), (0.85, -0.48825, 0.12), (1.18, -0.42, 0.13), (1.11, -0.42, 0.27), (0.98, -0.4074, 0.26), (0.85, -0.3906, 0.12), (1.18, -0.315, 0.13), (1.11, -0.315, 0.27), (0.98, -0.30555, 0.26), (0.85, -0.29295, 0.12), (1.18, -0.21, 0.13), (1.11, -0.21, 0.27), (0.98, -0.2037, 0.26), (0.85, -0.1953, 0.12), (1.18, -0.105, 0.13), (1.11, -0.105, 0.27), (0.98, -0.10185, 0.26), (0.85, -0.09765, 0.12), (1.18, 0, 0.13), (1.11, 0, 0.27), (0.98, 0, 0.26), (0.85, 0, 0.12), (1.18, 0.105, 0.13), (1.11, 0.105, 0.27), (0.98, 0.10185, 0.26), (0.85, 0.09765, 0.12), (1.18, 0.21, 0.13), (1.11, 0.21, 0.27), (0.98, 0.2037, 0.26), (0.85, 0.1953, 0.12), (1.18, 0.315, 0.13), (1.11, 0.315, 0.27), (0.98, 0.30555, 0.26), (0.85, 0.29295, 0.12), (1.18, 0.42, 0.13), (1.11, 0.42, 0.27), (0.98, 0.4074, 0.26), (0.85, 0.3906, 0.12), (1.18, 0.525, 0.13), (1.11, 0.525, 0.27), (0.98, 0.50925, 0.26), (0.85, 0.48825, 0.12), (1.18, 0.63, 0.13), (1.11, 0.63, 0.27), (0.98, 0.6111, 0.26), (0.85, 0.5859, 0.12), (1.18, 0.735, 0.13), (1.11, 0.735, 0.27), (0.98, 0.71295, 0.26), (0.85, 0.68355, 0.12), (1.18, 0.84, 0.13), (1.11, 0.84, 0.27), (0.98, 0.8148, 0.26), (0.85, 0.7812, 0.12), (0.84, 1.18, 0.13), (0.84, 1.11, 0.27), (0.8148, 0.98, 0.26), (0.7812, 0.85, 0.12), (0.735, 1.18, 0.13), (0.735, 1.11, 0.27), (0.71295, 0.98, 0.26), (0.68355, 0.85, 0.12), (0.63, 1.18, 0.13), (0.63, 1.11, 0.27), (0.6111, 0.98, 0.26), (0.5859, 0.85, 0.12), (0.525, 1.18, 0.13), (0.525, 1.11, 0.27), (0.50925, 0.98, 0.26), (0.48825, 0.85, 0.12), (0.42, 1.18, 0.13), (0.42, 1.11, 0.27), (0.4074, 0.98, 0.26), (0.3906, 0.85, 0.12), (0.315, 1.18, 0.13), (0.315, 1.11, 0.27), (0.30555, 0.98, 0.26), (0.29295, 0.85, 0.12), (0.21, 1.18, 0.13), (0.21, 1.11, 0.27), (0.2037, 0.98, 0.26), (0.1953, 0.85, 0.12), (0.105, 1.18, 0.13), (0.105, 1.11, 0.27), (0.10185, 0.98, 0.26), (0.09765, 0.85, 0.12), (-0, 1.18, 0.13), (-0, 1.11, 0.27), (-0, 0.98, 0.26), (-0, 0.85, 0.12), (-0.105, 1.18, 0.13), (-0.105, 1.11, 0.27), (-0.10185, 0.98, 0.26), (-0.09765, 0.85, 0.12), (-0.21, 1.18, 0.13), (-0.21, 1.11, 0.27), (-0.2037, 0.98, 0.26), (-0.1953, 0.85, 0.12), (-0.315, 1.18, 0.13), (-0.315, 1.11, 0.27), (-0.30555, 0.98, 0.26), (-0.29295, 0.85, 0.12), (-0.42, 1.18, 0.13), (-0.42, 1.11, 0.27), (-0.4074, 0.98, 0.26), (-0.3906, 0.85, 0.12), (-0.525, 1.18, 0.13), (-0.525, 1.11, 0.27), (-0.50925, 0.98, 0.26), (-0.48825, 0.85, 0.12), (-0.63, 1.18, 0.13), (-0.63, 1.11, 0.27), (-0.6111, 0.98, 0.26), (-0.5859, 0.85, 0.12), (-0.735, 1.18, 0.13), (-0.735, 1.11, 0.27), (-0.71295, 0.98, 0.26), (-0.68355, 0.85, 0.12), (-0.84, 1.18, 0.13), (-0.84, 1.11, 0.27), (-0.8148, 0.98, 0.26), (-0.7812, 0.85, 0.12), (-1.18, 0.84, 0.13), (-1.11, 0.84, 0.27), (-0.98, 0.8148, 0.26), (-0.85, 0.7812, 0.12), (-1.18, 0.735, 0.13), (-1.11, 0.735, 0.27), (-0.98, 0.71295, 0.26), (-0.85, 0.68355, 0.12), (-1.18, 0.63, 0.13), (-1.11, 0.63, 0.27), (-0.98, 0.6111, 0.26), (-0.85, 0.5859, 0.12), (-1.18, 0.525, 0.13), (-1.11, 0.525, 0.27), (-0.98, 0.50925, 0.26), (-0.85, 0.48825, 0.12), (-1.18, 0.42, 0.13), (-1.11, 0.42, 0.27), (-0.98, 0.4074, 0.26), (-0.85, 0.3906, 0.12), (-1.18, 0.315, 0.13), (-1.11, 0.315, 0.27), (-0.98, 0.30555, 0.26), (-0.85, 0.29295, 0.12), (-1.18, 0.21, 0.13), (-1.11, 0.21, 0.27), (-0.98, 0.2037, 0.26), (-0.85, 0.1953, 0.12), (-1.18, 0.105, 0.13), (-1.11, 0.105, 0.27), (-0.98, 0.10185, 0.26), (-0.85, 0.09765, 0.12), (-1.18, -0, 0.13), (-1.11, -0, 0.27), (-0.98, -0, 0.26), (-0.85, -0, 0.12), (-1.18, -0.105, 0.13), (-1.11, -0.105, 0.27), (-0.98, -0.10185, 0.26), (-0.85, -0.09765, 0.12), (-1.18, -0.21, 0.13), (-1.11, -0.21, 0.27), (-0.98, -0.2037, 0.26), (-0.85, -0.1953, 0.12), (-1.18, -0.315, 0.13), (-1.11, -0.315, 0.27), (-0.98, -0.30555, 0.26), (-0.85, -0.29295, 0.12), (-1.18, -0.42, 0.13), (-1.11, -0.42, 0.27), (-0.98, -0.4074, 0.26), (-0.85, -0.3906, 0.12), (-1.18, -0.525, 0.13), (-1.11, -0.525, 0.27), (-0.98, -0.50925, 0.26), (-0.85, -0.48825, 0.12), (-1.18, -0.63, 0.13), (-1.11, -0.63, 0.27), (-0.98, -0.6111, 0.26), (-0.85, -0.5859, 0.12), (-1.18, -0.735, 0.13), (-1.11, -0.735, 0.27), (-0.98, -0.71295, 0.26), (-0.85, -0.68355, 0.12), (-1.18, -0.84, 0.13), (-1.11, -0.84, 0.27), (-0.98, -0.8148, 0.26), (-0.85, -0.7812, 0.12), (-0.84, -1.18, 0.13), (-0.84, -1.11, 0.27), (-0.8148, -0.98, 0.26), (-0.7812, -0.85, 0.12), (-0.735, -1.18, 0.13), (-0.735, -1.11, 0.27), (-0.71295, -0.98, 0.26), (-0.68355, -0.85, 0.12), (-0.63, -1.18, 0.13), (-0.63, -1.11, 0.27), (-0.6111, -0.98, 0.26), (-0.5859, -0.85, 0.12), (-0.525, -1.18, 0.13), (-0.525, -1.11, 0.27), (-0.50925, -0.98, 0.26), (-0.48825, -0.85, 0.12), (-0.42, -1.18, 0.13), (-0.42, -1.11, 0.27), (-0.4074, -0.98, 0.26), (-0.3906, -0.85, 0.12), (-0.315, -1.18, 0.13), (-0.315, -1.11, 0.27), (-0.30555, -0.98, 0.26), (-0.29295, -0.85, 0.12), (-0.21, -1.18, 0.13), (-0.21, -1.11, 0.27), (-0.2037, -0.98, 0.26), (-0.1953, -0.85, 0.12), (-0.105, -1.18, 0.13), (-0.105, -1.11, 0.27), (-0.10185, -0.98, 0.26), (-0.09765, -0.85, 0.12), (0, -1.18, 0.13), (0, -1.11, 0.27), (0, -0.98, 0.26), (0, -0.85, 0.12), (0.105, -1.18, 0.13), (0.105, -1.11, 0.27), (0.10185, -0.98, 0.26), (0.09765, -0.85, 0.12), (0.21, -1.18, 0.13), (0.21, -1.11, 0.27), (0.2037, -0.98, 0.26), (0.1953, -0.85, 0.12), (0.315, -1.18, 0.13), (0.315, -1.11, 0.27), (0.30555, -0.98, 0.26), (0.29295, -0.85, 0.12), (0.42, -1.18, 0.13), (0.42, -1.11, 0.27), (0.4074, -0.98, 0.26), (0.3906, -0.85, 0.12), (0.525, -1.18, 0.13), (0.525, -1.11, 0.27), (0.50925, -0.98, 0.26), (0.48825, -0.85, 0.12), (0.63, -1.18, 0.13), (0.63, -1.11, 0.27), (0.6111, -0.98, 0.26), (0.5859, -0.85, 0.12), (0.735, -1.18, 0.13), (0.735, -1.11, 0.27), (0.71295, -0.98, 0.26), (0.68355, -0.85, 0.12), (0.84, -1.18, 0.13), (0.84, -1.11, 0.27), (0.8148, -0.98, 0.26), (0.7812, -0.85, 0.12)]
+                float[] arnold:radius = [0.011]
+                rel material:binding = </x/looks/gold>
+            }
+
+            def ArnoldProceduralCustom "eye_barrel_4" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float arnold:cell = 0.016
+                uniform string arnold:node_entry = "h5_part"
+                string arnold:part = "eye.barrel"
+                rel material:binding = </x/looks/black>
+                matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 0, -6.6, 1) )
+                uniform token[] xformOpOrder = ["xformOp:transform"]
+            }
+        }
+
+        def ArnoldProceduralCustom "eye_white_4" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float arnold:cell = 0.025
+            uniform string arnold:node_entry = "h5_part"
+            string arnold:part = "eye.white"
+            rel material:binding = </x/looks/eyewhite>
+            matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 0, -6, 1) )
+            uniform token[] xformOpOrder = ["xformOp:transform"]
+        }
+
+        def Xform "lids"
+        {
+            matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 0, -6, 1) )
+            uniform token[] xformOpOrder = ["xformOp:transform"]
+
+            def ArnoldProceduralCustom "in_lid_1" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float arnold:cell = 0.025
+                uniform string arnold:node_entry = "h5_part"
+                string arnold:part = "in.lid"
+                float[] arnold:size = [1]
+                rel material:binding = </x/looks/lid>
+                matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 5, 0, 1) )
+                uniform token[] xformOpOrder = ["xformOp:transform"]
+            }
+
+            def ArnoldProceduralCustom "in_lid_2" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float arnold:cell = 0.025
+                uniform string arnold:node_entry = "h5_part"
+                string arnold:part = "in.lid"
+                float[] arnold:size = [-1]
+                rel material:binding = </x/looks/lid>
+                matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, -5, 0, 1) )
+                uniform token[] xformOpOrder = ["xformOp:transform"]
+            }
+        }
+
+        def ArnoldProceduralCustom "muscles_4" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float arnold:angle = 31
+            int arnold:carriers = 10
+            int[] arnold:counts = [4, 4, 4, 4, 4, 4]
+            int arnold:fibres = 6
+            string arnold:kind = "braid"
+            float arnold:neck = 0.5
+            uniform string arnold:node_entry = "h5_muscle"
+            vector3f[] arnold:points = [(1.5390906, 4.2286167, -14.2), (1.8172585, 3.8971236, -16.6), (1.6483527, 2.973707, -19), (1.1658224, 1.8657058, -21.2), (4.431635, 0.7814168, -14.2), (4.283637, 0.3747697, -16.6), (3.3994823, 0.059338182, -19), (2.19866, -0.076778896, -21.2), (2.8925443, -3.4472, -14.2), (2.4663787, -3.522354, -16.6), (1.7511295, -2.9143689, -19), (1.0328374, -1.9424847, -21.2), (-1.5390906, -4.2286167, -14.2), (-1.8172585, -3.8971236, -16.6), (-1.6483527, -2.973707, -19), (-1.1658224, -1.8657058, -21.2), (-4.431635, -0.7814168, -14.2), (-4.283637, -0.3747697, -16.6), (-3.3994823, -0.059338182, -19), (-2.19866, 0.076778896, -21.2), (-2.8925443, 3.4472, -14.2), (-2.4663787, 3.522354, -16.6), (-1.7511295, 2.9143689, -19), (-1.0328374, 1.9424847, -21.2)]
+            float[] arnold:radius = [0.52]
+            int arnold:seed = 3
+            rel material:binding = </x/looks/muscle>
+        }
+
+        def ArnoldProceduralCustom "turn_ferrule_6" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float arnold:cell = 0.02
+            uniform string arnold:node_entry = "h5_part"
+            string arnold:part = "turn.ferrule"
+            float[] arnold:size = [0.3432, 0.442]
+            rel material:binding = </x/looks/steel>
+            matrix4d xformOp:transform = ( (0.9893380711366256, -0.07474770060498304, 0.12499184874994362, 0), (-0.11406392966202146, 0.1359302498995007, 0.9841302693812017, 0), (-0.0905516479679878, -0.9878946039009056, 0.1259549547804869, 0), (1.5094340232533836, 4.263958658510458, -13.944126129960887, 1) )
+            uniform token[] xformOpOrder = ["xformOp:transform"]
+        }
+
+        def ArnoldProceduralCustom "turn_ferrule_7" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float arnold:cell = 0.02
+            uniform string arnold:node_entry = "h5_part"
+            string arnold:part = "turn.ferrule"
+            float[] arnold:size = [0.3432, 0.442]
+            rel material:binding = </x/looks/steel>
+            matrix4d xformOp:transform = ( (0.2960448024837641, -0.8776008093594715, 0.37706006727569247, 0), (-0.1922370228529554, -0.4414206495592534, -0.8764660502194704, 0), (0.9356294148683983, 0.18698831395113377, -0.2993876558556329, 0), (1.1158407553712824, 1.7509364426587313, -21.427881173057063, 1) )
+            uniform token[] xformOpOrder = ["xformOp:transform"]
+        }
+
+        def ArnoldProceduralCustom "turn_ferrule_8" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float arnold:cell = 0.02
+            uniform string arnold:node_entry = "h5_part"
+            string arnold:part = "turn.ferrule"
+            float[] arnold:size = [0.3432, 0.442]
+            rel material:binding = </x/looks/steel>
+            matrix4d xformOp:transform = ( (0.9594436924705678, -0.28166811696917526, -0.011439967722048548, 0), (0.060687084724723936, 0.16674738569254238, 0.9841302693812017, 0), (-0.27529053511891166, -0.9449118378175508, 0.17707834431742858, 0), (4.447413530583364, 0.824771119781248, -13.944126129960887, 1) )
+            uniform token[] xformOpOrder = ["xformOp:transform"]
+        }
+
+        def ArnoldProceduralCustom "turn_ferrule_9" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float arnold:cell = 0.02
+            uniform string arnold:node_entry = "h5_part"
+            string arnold:part = "turn.ferrule"
+            float[] arnold:size = [0.3432, 0.442]
+            rel material:binding = </x/looks/steel>
+            matrix4d xformOp:transform = ( (-0.8649417305324294, 0.2015063961778226, 0.45964222508707, 0), (-0.47840000769981933, -0.05422817944107791, -0.8764660502194703, 0), (-0.151687954091218, -0.9779849062505681, 0.1433048768524222, 0), (2.074275817440058, -0.09087821940018237, -21.427881173057063, 1) )
+            uniform token[] xformOpOrder = ["xformOp:transform"]
+        }
+
+        def ArnoldProceduralCustom "turn_ferrule_10" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float arnold:cell = 0.02
+            uniform string arnold:node_entry = "h5_part"
+            string arnold:part = "turn.ferrule"
+            float[] arnold:size = [0.3432, 0.442]
+            rel material:binding = </x/looks/steel>
+            matrix4d xformOp:transform = ( (0.8549356851424134, 0.4910534570009438, -0.16718695115796095, 0), (0.17475101438674584, 0.030817135793042093, 0.9841302693812017, 0), (0.4884127938955688, -0.8705841754298865, -0.05946542062568198, 0), (2.9379795073299815, -3.4391875387292097, -13.944126129960887, 1) )
+            uniform token[] xformOpOrder = ["xformOp:transform"]
+        }
+
+        def ArnoldProceduralCustom "turn_ferrule_11" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float arnold:cell = 0.02
+            uniform string arnold:node_entry = "h5_part"
+            string arnold:part = "turn.ferrule"
+            float[] arnold:size = [0.3432, 0.442]
+            rel material:binding = </x/looks/steel>
+            matrix4d xformOp:transform = ( (0.07183872351859061, 0.9208139174336736, 0.38332874567878583, 0), (-0.28616298484686437, 0.38719247011817554, -0.8764660502194703, 0), (-0.9554841411068804, -0.04673029578589824, 0.2913182719106539, 0), (0.9584350620687748, -1.841814662058914, -21.427881173057063, 1) )
+            uniform token[] xformOpOrder = ["xformOp:transform"]
+        }
+
+        def ArnoldProceduralCustom "turn_ferrule_12" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float arnold:cell = 0.02
+            uniform string arnold:node_entry = "h5_part"
+            string arnold:part = "turn.ferrule"
+            float[] arnold:size = [0.3432, 0.442]
+            rel material:binding = </x/looks/steel>
+            matrix4d xformOp:transform = ( (0.6163897637498432, 0.7865620207837025, 0.03720008877772992, 0), (0.11406392966202139, -0.13593024989950053, 0.9841302693812018, 0), (0.779136110762728, -0.6023646359331847, -0.17350436963549992, 0), (-1.5094340232533834, -4.263958658510458, -13.944126129960887, 1) )
+            uniform token[] xformOpOrder = ["xformOp:transform"]
+        }
+
+        def ArnoldProceduralCustom "turn_ferrule_13" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float arnold:cell = 0.02
+            uniform string arnold:node_entry = "h5_part"
+            string arnold:part = "turn.ferrule"
+            float[] arnold:size = [0.3432, 0.442]
+            rel material:binding = </x/looks/steel>
+            matrix4d xformOp:transform = ( (0.634919750085917, 0.6250629738881894, 0.45406297980003785, 0), (0.1922370228529553, 0.4414206495592535, -0.8764660502194703, 0), (-0.7482792513463603, 0.6437733209886377, 0.16010644330504425, 0), (-1.1158407553712821, -1.7509364426587315, -21.427881173057063, 1) )
+            uniform token[] xformOpOrder = ["xformOp:transform"]
+        }
+
+        def ArnoldProceduralCustom "turn_ferrule_14" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float arnold:cell = 0.02
+            uniform string arnold:node_entry = "h5_part"
+            string arnold:part = "turn.ferrule"
+            float[] arnold:size = [0.3432, 0.442]
+            rel material:binding = </x/looks/steel>
+            matrix4d xformOp:transform = ( (0.8017905387830089, 0.5791001035151212, 0.147563552501383, 0), (-0.06068708472472394, -0.16674738569254202, 0.9841302693812018, 0), (0.5945157774741279, -0.7980215407327541, -0.0985525791689629, 0), (-4.447413530583364, -0.8247711197812474, -13.944126129960887, 1) )
+            uniform token[] xformOpOrder = ["xformOp:transform"]
+        }
+
+        def ArnoldProceduralCustom "turn_ferrule_15" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float arnold:cell = 0.02
+            uniform string arnold:node_entry = "h5_part"
+            string arnold:part = "turn.ferrule"
+            float[] arnold:size = [0.3432, 0.442]
+            rel material:binding = </x/looks/steel>
+            matrix4d xformOp:transform = ( (0.8578253221178443, 0.18459410836937357, 0.47964646552302703, 0), (0.47840000769981933, 0.05422817944107805, -0.8764660502194703, 0), (-0.18780082365695128, 0.9813176446542792, -0.04179151736834256, 0), (-2.074275817440058, 0.09087821940018312, -21.427881173057063, 1) )
+            uniform token[] xformOpOrder = ["xformOp:transform"]
+        }
+
+        def ArnoldProceduralCustom "turn_ferrule_16" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float arnold:cell = 0.02
+            uniform string arnold:node_entry = "h5_part"
+            string arnold:part = "turn.ferrule"
+            float[] arnold:size = [0.3432, 0.442]
+            rel material:binding = </x/looks/steel>
+            matrix4d xformOp:transform = ( (0.9482570664377891, 0.26382934042801104, 0.17664261965935404, 0), (-0.17475101438674515, -0.030817135793041732, 0.9841302693812018, 0), (0.26508605946296426, -0.9640769592054537, 0.016881878081656098, 0), (-2.937979507329982, 3.4391875387292092, -13.944126129960887, 1) )
+            uniform token[] xformOpOrder = ["xformOp:transform"]
+        }
+
+        def ArnoldProceduralCustom "turn_ferrule_17" (
+            prepend apiSchemas = ["MaterialBindingAPI"]
+        )
+        {
+            float arnold:cell = 0.02
+            uniform string arnold:node_entry = "h5_part"
+            string arnold:part = "turn.ferrule"
+            float[] arnold:size = [0.3432, 0.442]
+            rel material:binding = </x/looks/steel>
+            matrix4d xformOp:transform = ( (0.8369177218780526, -0.3443969632183569, 0.4253932986454116, 0), (0.28616298484686437, -0.3871924701181754, -0.8764660502194703, 0), (0.466561328133809, 0.8552617861273585, -0.22549457705287856, 0), (-0.958435062068775, 1.8418146620589138, -21.427881173057063, 1) )
+            uniform token[] xformOpOrder = ["xformOp:transform"]
+        }
+
+        def Xform "cup"
+        {
+            matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (0, 0, -24.5, 1) )
+            uniform token[] xformOpOrder = ["xformOp:transform"]
+
+            def ArnoldProceduralCustom "in_cup_b_1" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float arnold:cell = 0.03
+                uniform string arnold:node_entry = "h5_part"
+                string arnold:part = "in.cup.b"
+                rel material:binding = </x/looks/ceramic>
+            }
+
+            def ArnoldProceduralCustom "in_cup_s_2" (
+                prepend apiSchemas = ["MaterialBindingAPI"]
+            )
+            {
+                float arnold:cell = 0.015
+                uniform string arnold:node_entry = "h5_part"
+                string arnold:part = "in.cup.s"
+                rel material:binding = </x/looks/chrome>
+            }
+
+            def Xform "click_2"
+            {
+                matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 0, -1, 0), (-0, 1, 0, 0), (0, 0, -7.4, 1) )
+                uniform token[] xformOpOrder = ["xformOp:transform"]
+
+                def ArnoldProceduralCustom "in_click_s_1" (
+                    prepend apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    float arnold:cell = 0.0169
+                    uniform string arnold:node_entry = "h5_part"
+                    string arnold:part = "in.click.s"
+                    float[] arnold:size = [1.95]
+                    rel material:binding = </x/looks/steel>
+                }
+
+                def ArnoldProceduralCustom "in_click_o_2" (
+                    prepend apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    float arnold:cell = 0.0143
+                    uniform string arnold:node_entry = "h5_part"
+                    string arnold:part = "in.click.o"
+                    float[] arnold:size = [1.95]
+                    rel material:binding = </x/looks/pull>
+                }
+
+                def ArnoldProceduralCustom "in_click_f_3" (
+                    prepend apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    float arnold:cell = 0.0195
+                    uniform string arnold:node_entry = "h5_part"
+                    string arnold:part = "in.click.f"
+                    float[] arnold:size = [1.95]
+                    rel material:binding = </x/looks/black>
+                }
+
+                def ArnoldProceduralCustom "in_click_g_4" (
+                    prepend apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    float arnold:cell = 0.0091
+                    uniform string arnold:node_entry = "h5_part"
+                    string arnold:part = "in.click.g"
+                    float[] arnold:size = [1.95]
+                    rel material:binding = </x/looks/gold>
+                }
+
+                def ArnoldProceduralCustom "in_click_e_5" (
+                    prepend apiSchemas = ["MaterialBindingAPI"]
+                )
+                {
+                    float arnold:cell = 0.01625
+                    uniform string arnold:node_entry = "h5_part"
+                    string arnold:part = "in.click.e"
+                    float[] arnold:size = [1.95]
+                    rel material:binding = </x/looks/halo>
+                }
+            }
+        }
+    }
+}
+
+def Mesh "room" (
+    prepend apiSchemas = ["MaterialBindingAPI"]
+)
+{
+    int[] faceVertexCounts = [4]
+    int[] faceVertexIndices = [0, 1, 2, 3]
+    rel material:binding = </x/looks/paper>
+    point3f[] points = [(-188.41022, -235.23804, 135.59453), (143.662, -235.23804, -153.07146), (73.827385, 191.6921, -233.40698), (-258.24484, 191.6921, 55.258984)]
+    uniform token subdivisionScheme = "none"
+}
+
+def "lamps"
+{
+    def RectLight "window"
+    {
+        color3f inputs:color = (1, 0.8590159, 0.7778666)
+        float inputs:height = 88
+        float inputs:intensity = 15
+        float inputs:width = 62
+        string primvars:arnold:aov = "window"
+        matrix4d xformOp:transform = ( (0.9224377584111038, -0, 0.3861458038843591, 0), (0.2815341886792487, 0.6844201943067946, -0.6725381016937007, 0), (-0.26428598612528653, 0.7290877845808756, 0.6313350298476519, 0), (-25.840629023666914, 71.28674222669649, 78.72894195080417, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def RectLight "sun"
+    {
+        color3f inputs:color = (1, 0.79154307, 0.62805)
+        float inputs:height = 9
+        float inputs:intensity = 420
+        float inputs:width = 9
+        string primvars:arnold:aov = "sun"
+        matrix4d xformOp:transform = ( (0.6166924937445604, -0, 0.7872041464316073, 0), (0.63809567841851, 0.5856213440177218, -0.49988153257996876, 0), (-0.46100355024960127, 0.8105847527747342, 0.3611482870323299, 0), (-55.17617434758143, 97.01653190821301, 60.224788268631016, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def RectLight "strip"
+    {
+        color3f inputs:color = (0.94527525, 0.9135002, 1)
+        float inputs:height = 110
+        float inputs:intensity = 42
+        float inputs:width = 16
+        string primvars:arnold:aov = "strip"
+        matrix4d xformOp:transform = ( (-0.9236223090336215, 0, -0.3833038354300687, 0), (-0.050049055339300236, 0.991438724126803, 0.12059995174733831, 0), (0.38002226555169744, 0.1305728007734255, -0.9157149236433457, 0), (32.5402039700723, 11.180570075131223, -61.41001197794304, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def RectLight "top"
+    {
+        color3f inputs:color = (1, 0.91721946, 0.92303497)
+        float inputs:height = 34
+        float inputs:intensity = 7
+        float inputs:width = 120
+        string primvars:arnold:aov = "top"
+        matrix4d xformOp:transform = ( (-0.9043780124386657, 0, 0.4267322469857284, 0), (0.4130973934699155, 0.2507641074595894, 0.875481528028066, 0), (-0.10700913103960123, 0.9680482231841528, -0.22678554509525942, 0), (-9.438666383505524, 85.38602391228768, -3.0034621341186245, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def RectLight "under"
+    {
+        color3f inputs:color = (1, 0.6986135, 0.45137054)
+        float inputs:height = 30
+        float inputs:intensity = 2.4
+        float inputs:width = 90
+        string primvars:arnold:aov = "top"
+        matrix4d xformOp:transform = ( (0.4473625035325806, 0, -0.8943527214880389, 0), (0.7171769813033043, 0.5974649770014877, 0.3587377576242729, 0), (0.5343444281750692, -0.8018950063796455, 0.2672834278844213, 0), (46.888533278376386, -70.36600123408967, 40.45402561025887, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def RectLight "front"
+    {
+        color3f inputs:color = (1, 0.8792867, 0.826758)
+        float inputs:height = 60
+        float inputs:intensity = 1.5
+        float inputs:width = 80
+        string primvars:arnold:aov = "window"
+        matrix4d xformOp:transform = ( (0.9203281809883131, 0, -0.391147081388501, 0), (-0.1411149074429369, 0.9326540503710965, -0.3320286210912535, 0), (0.36480490974781843, 0.3607719810716844, 0.8583478056694139, 0), (43.09641603532533, 42.61998392757872, 118.40136041948887, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+
+    def RectLight "behind"
+    {
+        color3f inputs:color = (1, 0.81519467, 0.6783804)
+        float inputs:height = 90
+        float inputs:intensity = 16
+        float inputs:width = 18
+        string primvars:arnold:aov = "strip"
+        matrix4d xformOp:transform = ( (0.022385929427385164, -0, 0.9997494036825789, 0), (-0.524764942264592, 0.8511660742326735, 0.011750295544293016, 0), (-0.8509527751489571, -0.5248964793893542, 0.01905414366875711, 0), (-67.58515299876632, -41.688810359462614, 18.513335701723285, 1) )
+        uniform token[] xformOpOrder = ["xformOp:transform"]
+    }
+}
+
+def Camera "camera"
+{
+    float2 clippingRange = (0.1, 100000)
+    float focalLength = 69.835884
+    float focusDistance = 43.5
+    float fStop = 16
+    float horizontalAperture = 15.56889
+    float horizontalApertureOffset = -2.9056
+    int primvars:arnold:aperture_blades = 9
+    float verticalAperture = 8.7575
+    float verticalApertureOffset = -0.3768
+    matrix4d xformOp:transform = ( (0.5299192642332049, 0, -0.8480480961564261, 0), (-0.17631911356666433, 0.9781476007338057, -0.11017641022362863, 0), (0.8295162105622799, 0.20791169081775937, 0.518339256892333, 0), (38.15774568586487, 9.56393777761693, 48.44360581704731, 1) )
+    uniform token[] xformOpOrder = ["xformOp:transform"]
+}
+
