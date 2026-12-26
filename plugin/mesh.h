@@ -19,7 +19,7 @@ constexpr int kB = 8;               // cells along a brick's side
 template <class F> Mesh mesh(const F& f, V3 lo, V3 hi, float h, float lipschitz = 1.f, float fine = 0.12f) {
     const float bs = kB * h; const V3 span = hi - lo;
     const int nx = std::max(1, int(std::ceil(span.x / bs))), ny = std::max(1, int(std::ceil(span.y / bs))), nz = std::max(1, int(std::ceil(span.z / bs)));
-    lo = (lo + hi) * 0.5f - V3(float(nx), float(ny), float(nz)) * (0.5f * bs);
+    lo = (lo + hi) * 0.5f - V3(float(nx), float(ny), float(nz)) * (0.5f * bs) + V3(0.1373f, 0.0791f, 0.1127f) * h;      // shifted by an odd part of a cell: a grid point exactly on a surface is on neither side, and leaves a gap
     // coarse to fine: which bricks may hold surface
     struct Box { int x, y, z, s; }; int top = 1; while (top < std::max(nx, std::max(ny, nz))) top *= 2;
     std::vector<Box> live{{0, 0, 0, top}};
@@ -43,8 +43,8 @@ template <class F> Mesh mesh(const F& f, V3 lo, V3 hi, float h, float lipschitz 
     parallel(int((n + 15) / 16), [&](int c) {
         for (size_t b = size_t(c) * 16; b < std::min(n, size_t(c + 1) * 16); b++) {
             Brick& k = br[b]; float v[(kB + 1) * (kB + 1) * (kB + 1)]; auto I = [](int x, int y, int z) { return x + (kB + 1) * (y + (kB + 1) * z); };
-            const V3 o = lo + V3(live[b].x, live[b].y, live[b].z) * bs;
-            for (int z = 0; z <= kB; z++) for (int y = 0; y <= kB; y++) for (int x = 0; x <= kB; x++) { float d = f(o + V3(x, y, z) * h); v[I(x, y, z)] = d; k.in[I(x, y, z)] = d < 0; }
+            auto at = [&](int x, int y, int z) { return lo + V3(live[b].x * kB + x, live[b].y * kB + y, live[b].z * kB + z) * h; };      // counted from the grid's start, so that bricks which share a corner agree on it
+            for (int z = 0; z <= kB; z++) for (int y = 0; y <= kB; y++) for (int x = 0; x <= kB; x++) { float d = f(at(x, y, z)); v[I(x, y, z)] = d; k.in[I(x, y, z)] = d < 0; }
             for (int z = 0, m = 0; z < kB; z++) for (int y = 0; y < kB; y++) for (int x = 0; x < kB; x++, m++) {
                 k.at[m] = -1; int s = 0; for (int e = 0; e < 8; e++) s += k.in[I(x + (e & 1), y + (e >> 1 & 1), z + (e >> 2))];
                 if (s == 0 || s == 8) continue;
@@ -55,7 +55,7 @@ template <class F> Mesh mesh(const F& f, V3 lo, V3 hi, float h, float lipschitz 
                     float a = v[I(x + int(p.x), y + int(p.y), z + int(p.z))], g = v[I(x + int(q.x), y + int(q.y), z + int(q.z))];
                     if ((a < 0) != (g < 0)) { sum += mix(p, q, a / (a - g)); c2++; }
                 }
-                const V3 cell = o + V3(x, y, z) * h; V3 p = cell + sum * (h / c2), g;
+                const V3 cell = at(x, y, z); V3 p = cell + sum * (h / c2), g;
                 for (int it = 0; it < 4; it++) {
                     float d = f(p); g = gradient(f, p, h * 0.2f); float g2 = dot(g, g); if (g2 < 1e-6f) break;
                     V3 st = g * (-d / g2); float l = length(st); if (l > 0.5f * h) st = st * (0.5f * h / l); p += st;
