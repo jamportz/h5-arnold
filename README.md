@@ -87,6 +87,8 @@ To change the design itself, edit the numbers in `scenes/h5.py` (`BIG` and `SMAL
 
 This is a trimmed copy of the kit that made the pictures. It was built and rendered in Arnold on Linux on 26 December 2026, on 16 cores: the starter, `portrait`, `hands`, `drink`, `factory_wide` and the first design's `knit`, all at small sizes. All six rendered correctly, and the portrait matches the original kit's half-size render.
 
+One change came after those renders. `plugin/mesh.h` could leave tiny gaps, seen as thin dark lines on smooth parts, where a grid point fell exactly on a surface. That is fixed and passes a mesh test, but H5 hasn't been rendered again in Arnold since.
+
 Two warnings in the log are harmless:
 
 - `USD arnold attribute imager not recognized in options`: the denoiser still runs. Its result is the layer `RGBA_dn`.
