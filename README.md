@@ -19,6 +19,8 @@ This repository has two uses:
 
 ![The first 2,046](pictures/factory.jpg)
 
+**Starting something of your own?** [arnold-sdf-kit](https://github.com/jamportz/arnold-sdf-kit) has the method behind H5 as ten small recipes, each explained line by line, and installs as a Claude skill. This repository is the large worked example.
+
 ## What you need
 
 - **Arnold 7.5.4.3**, the version this was made with, on Linux. Others may work and haven't been tried. Without a licence Arnold renders with a watermark.
